@@ -31,6 +31,12 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
+if (app.Configuration.GetValue<bool>("Database:ApplyMigrationsOnStartup"))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider.GetRequiredService<ProgressDbContext>()
+        .Database.MigrateAsync();
+}
 //if (app.Environment.IsDevelopment())
 //{
 //    app.UseSwagger();
