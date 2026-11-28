@@ -1,4 +1,4 @@
-namespace FitnessProfileService.Domain.Enums;
+﻿namespace FitnessProfileService.Domain.Enums;
 
 public enum PhysicalActivityLevel
 {

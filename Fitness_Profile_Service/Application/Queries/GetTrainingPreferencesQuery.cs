@@ -1,5 +1,6 @@
 using FitnessApp.Auth;
 using FitnessProfileService.Application.DTOs;
+using FitnessProfileService.Domain.Enums;
 using FitnessProfileService.Infrastructure.Persistence;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -17,14 +18,22 @@ public sealed class GetTrainingPreferencesQueryHandler(
         GetTrainingPreferencesQuery query,
         CancellationToken cancellationToken)
     {
-        return await db.FitnessProfiles
+        var profile = await db.FitnessProfiles
             .AsNoTracking()
             .Where(profile => profile.UserId == currentUser.UserId && !profile.IsDeleted)
-            .Select(profile => new TrainingPreferencesResponse(
-                profile.UserId,
-                profile.TrainingExperienceLevel,
-                profile.PhysicalActivityLevel,
-                profile.AvailableDaysPerWeek))
             .FirstOrDefaultAsync(cancellationToken);
+
+        if (profile?.TrainingExperienceLevel is not { } experience
+            || profile.AvailableDaysPerWeek is not { } availableDays
+            || !Enum.TryParse(experience, out TrainingExperienceLevel trainingExperienceLevel))
+        {
+            return null;
+        }
+
+        return new TrainingPreferencesResponse(
+            profile.UserId,
+            trainingExperienceLevel,
+            profile.PhysicalActivityLevel,
+            availableDays);
     }
 }

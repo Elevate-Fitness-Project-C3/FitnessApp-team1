@@ -37,8 +37,8 @@ public sealed class UpdateTrainingPreferencesCommandHandler(
 
         return new TrainingPreferencesResponse(
             profile.UserId,
-            profile.TrainingExperienceLevel,
-            profile.PhysicalActivityLevel,
-            profile.AvailableDaysPerWeek);
+            command.Request.TrainingExperienceLevel,
+            command.Request.PhysicalActivityLevel,
+            command.Request.AvailableDaysPerWeek);
     }
 }

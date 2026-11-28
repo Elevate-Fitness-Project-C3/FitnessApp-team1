@@ -1,4 +1,5 @@
 using FitnessApp.Auth;
+using FitnessProfileService.Application;
 using FitnessProfileService.Infrastructure.Persistence;
 using FluentValidation;
 using MediatR;
@@ -26,7 +27,10 @@ public static class ProfileServiceCollectionExtensions
         services.AddFitnessAuth(configuration);
         services.AddMediatR(typeof(ProfileServiceCollectionExtensions).Assembly);
         services.AddValidatorsFromAssembly(typeof(ProfileServiceCollectionExtensions).Assembly);
+
         services.AddSingleton(TimeProvider.System);
+        services.AddScoped<ProfileService>();
+        services.AddScoped<IOnboardingGate>(sp => sp.GetRequiredService<ProfileService>());
 
         return services;
     }
