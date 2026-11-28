@@ -2,7 +2,6 @@ using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using TrainingService.Domain.IRepositories;
-using TrainingService.Features.ProgramWorkoutSlotFeature.Endpoints;
 using TrainingService.Features.Shared.Validation;
 using TrainingService.Features.TrainingProgramFeature.Endpoints;
 using TrainingService.Features.TrainingPrograms.ArchiveTrainingProgram.Controllers;
@@ -10,6 +9,8 @@ using TrainingService.Features.TrainingPrograms.PreviewProgramSelection.Controll
 using TrainingService.Features.TrainingPrograms.ProgramRecommendations.Endpoints;
 using TrainingService.Features.TrainingPrograms.PublishTrainingProgram.Controllers;
 using TrainingService.Features.TrainingPrograms.SelectTrainingProgram.Controllers;
+using TrainingService.Features.ProgramWorkoutSlotFeature.CreateProgramWorkoutSlot.Endpoints;
+using TrainingService.Features.UserTrainingProgramFeature.GetActiveTrainingProgramForUser.Endpoints;
 using TrainingService.Infrastructure.Clients;
 using TrainingService.Infrastructure.DataAccess;
 using TrainingService.Infrastructure.Persistence;
@@ -82,6 +83,9 @@ public static class ServiceCollectionExtensions
         // Preview and select programs
         app.MapPreviewProgramSelectionEndpoint();
         app.MapSelectTrainingProgramEndpoint();
+
+        // Active training program and flexible schedule
+        app.MapGetActiveTrainingProgramForUserEndpoint();
 
         return app;
     }
