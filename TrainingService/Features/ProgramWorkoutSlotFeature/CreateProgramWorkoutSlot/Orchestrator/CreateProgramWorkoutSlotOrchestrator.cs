@@ -1,7 +1,7 @@
 ﻿using MediatR;
 using TrainingService.Features.Shared;
 
-namespace TrainingService.Features.ProgramWorkoutSlotFeature.Orchestrator
+namespace TrainingService.Features.ProgramWorkoutSlotFeature.CreateProgramWorkoutSlot.Orchestrator
 {
     public record CreateProgramWorkoutSlotOrchestrator(
         Guid ProgramId,

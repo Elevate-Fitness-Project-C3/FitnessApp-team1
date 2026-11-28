@@ -4,7 +4,7 @@ using TrainingService.Domain.IRepositories;
 using TrainingService.Features.ProgramWorkoutSlotFeature.Commands;
 using TrainingService.Features.Shared;
 
-namespace TrainingService.Features.ProgramWorkoutSlotFeature.Handlers
+namespace TrainingService.Features.ProgramWorkoutSlotFeature.CreateProgramWorkoutSlot.Commands
 {
     public class CreateProgramWorkoutSlotCommandHandler:IRequestHandler<CreateProgramWorkoutSlotCommand,RequestResponse<Guid>>
     {

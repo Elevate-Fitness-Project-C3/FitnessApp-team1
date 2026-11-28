@@ -2,10 +2,9 @@
 using Microsoft.EntityFrameworkCore;
 using TrainingService.Domain.Entities;
 using TrainingService.Domain.IRepositories;
-using TrainingService.Features.ProgramWorkoutSlotFeature.Queries;
 using TrainingService.Features.Shared;
 
-namespace TrainingService.Features.ProgramWorkoutSlotFeature.Handlers
+namespace TrainingService.Features.ProgramWorkoutSlotFeature.Queries
 {
     public class ProgramWorkoutSlotExistsQueryHandler:IRequestHandler<ProgramWorkoutSlotExistsQuery, RequestResponse<bool>>
     {
