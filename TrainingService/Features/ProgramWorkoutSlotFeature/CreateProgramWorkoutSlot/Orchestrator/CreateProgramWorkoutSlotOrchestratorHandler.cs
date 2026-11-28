@@ -1,13 +1,12 @@
 ﻿using MediatR;
 using System.Security.AccessControl;
 using TrainingService.Features.ProgramWorkoutSlotFeature.Commands;
-using TrainingService.Features.ProgramWorkoutSlotFeature.Orchestrator;
 using TrainingService.Features.ProgramWorkoutSlotFeature.Queries;
 using TrainingService.Features.Shared;
 using TrainingService.Features.TrainingProgramFeature.Queries;
 using TrainingService.Features.WorkoutTemplateFeature.Queries;
 
-namespace TrainingService.Features.ProgramWorkoutSlotFeature.Handlers
+namespace TrainingService.Features.ProgramWorkoutSlotFeature.CreateProgramWorkoutSlot.Orchestrator
 {
     public class CreateProgramWorkoutSlotOrchestratorHandler : IRequestHandler<CreateProgramWorkoutSlotOrchestrator, RequestResponse<Guid>>
     {
