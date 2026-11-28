@@ -4,10 +4,16 @@ using Microsoft.EntityFrameworkCore;
 using TrainingService.Domain.IRepositories;
 using TrainingService.Features.Shared.Validation;
 using TrainingService.Features.TrainingProgramFeature.Endpoints;
-using TrainingService.Infrastructure.DataAccess;
-using TrainingService.Infrastructure.Persistence;
+using TrainingService.Features.TrainingPrograms.ArchiveTrainingProgram.Controllers;
+using TrainingService.Features.TrainingPrograms.PreviewProgramSelection.Controllers;
+using TrainingService.Features.TrainingPrograms.ProgramRecommendations.Endpoints;
+using TrainingService.Features.TrainingPrograms.PublishTrainingProgram.Controllers;
+using TrainingService.Features.TrainingPrograms.SelectTrainingProgram.Controllers;
 using TrainingService.Features.ProgramWorkoutSlotFeature.CreateProgramWorkoutSlot.Endpoints;
 using TrainingService.Features.UserTrainingProgramFeature.GetActiveTrainingProgramForUser.Endpoints;
+using TrainingService.Infrastructure.Clients;
+using TrainingService.Infrastructure.DataAccess;
+using TrainingService.Infrastructure.Persistence;
 
 namespace TrainingService.Extensions;
 
@@ -63,8 +69,22 @@ public static class ServiceCollectionExtensions
     public static IEndpointRouteBuilder MapTrainingProgramEndpoints(
         this IEndpointRouteBuilder app)
     {
+        // Browse and create programs
         app.MapBrowsePublishedProgramsEndpoint();
         app.MapCreateTrainingProgramEndpoint();
+
+        // Publish and archive programs
+        app.MapArchiveTrainingProgramEndpoint();
+        app.MapPublishTrainingProgramEndpoint();
+
+        // Program recommendations
+        app.MapGetProgramRecommendationsEndpoint();
+
+        // Preview and select programs
+        app.MapPreviewProgramSelectionEndpoint();
+        app.MapSelectTrainingProgramEndpoint();
+
+        // Active training program and flexible schedule
         app.MapGetActiveTrainingProgramForUserEndpoint();
 
         return app;
@@ -76,5 +96,28 @@ public static class ServiceCollectionExtensions
         app.MapCreateProgramWorkoutSlotEndpoint();
 
         return app;
+    }
+
+    public static IServiceCollection AddFitnessProfileClient(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        services.AddHttpContextAccessor();
+
+        services.AddHttpClient<IFitnessProfileClient, FitnessProfileClient>(
+            client =>
+            {
+                var baseUrl = configuration["FitnessProfileService:BaseUrl"]
+                    ?? throw new InvalidOperationException(
+                        "FitnessProfileService:BaseUrl is missing.");
+
+                client.BaseAddress = new Uri(baseUrl);
+
+                client.Timeout = TimeSpan.FromSeconds(
+                    configuration.GetValue<int>(
+                        "FitnessProfileService:TimeoutSeconds", 5));
+            });
+
+        return services;
     }
 }
