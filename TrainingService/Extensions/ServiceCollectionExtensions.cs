@@ -6,8 +6,10 @@ using TrainingService.Features.ProgramWorkoutSlotFeature.Endpoints;
 using TrainingService.Features.Shared.Validation;
 using TrainingService.Features.TrainingProgramFeature.Endpoints;
 using TrainingService.Features.TrainingPrograms.ArchiveTrainingProgram.Controllers;
+using TrainingService.Features.TrainingPrograms.PreviewProgramSelection.Controllers;
 using TrainingService.Features.TrainingPrograms.ProgramRecommendations.Endpoints;
 using TrainingService.Features.TrainingPrograms.PublishTrainingProgram.Controllers;
+using TrainingService.Features.TrainingPrograms.SelectTrainingProgram.Controllers;
 using TrainingService.Infrastructure.Clients;
 using TrainingService.Infrastructure.DataAccess;
 using TrainingService.Infrastructure.Persistence;
@@ -66,14 +68,20 @@ public static class ServiceCollectionExtensions
     public static IEndpointRouteBuilder MapTrainingProgramEndpoints(
         this IEndpointRouteBuilder app)
     {
+        // Browse and create programs
         app.MapBrowsePublishedProgramsEndpoint();
         app.MapCreateTrainingProgramEndpoint();
 
-        //publish and archive endpoints 
+        // Publish and archive programs
         app.MapArchiveTrainingProgramEndpoint();
         app.MapPublishTrainingProgramEndpoint();
-        //program recommendations endpoint
+
+        // Program recommendations
         app.MapGetProgramRecommendationsEndpoint();
+
+        // Preview and select programs
+        app.MapPreviewProgramSelectionEndpoint();
+        app.MapSelectTrainingProgramEndpoint();
 
         return app;
     }
@@ -86,21 +94,25 @@ public static class ServiceCollectionExtensions
         return app;
     }
 
-
     public static IServiceCollection AddFitnessProfileClient(
-    this IServiceCollection services,
-    IConfiguration configuration)
+        this IServiceCollection services,
+        IConfiguration configuration)
     {
         services.AddHttpContextAccessor();
-        services.AddHttpClient<IFitnessProfileClient, FitnessProfileClient>(client =>
-        {
-            var baseUrl = configuration["FitnessProfileService:BaseUrl"]
-                ?? throw new InvalidOperationException("FitnessProfileService:BaseUrl is missing.");
 
-            client.BaseAddress = new Uri(baseUrl);
-            client.Timeout = TimeSpan.FromSeconds(
-                configuration.GetValue<int>("FitnessProfileService:TimeoutSeconds", 5));
-        });
+        services.AddHttpClient<IFitnessProfileClient, FitnessProfileClient>(
+            client =>
+            {
+                var baseUrl = configuration["FitnessProfileService:BaseUrl"]
+                    ?? throw new InvalidOperationException(
+                        "FitnessProfileService:BaseUrl is missing.");
+
+                client.BaseAddress = new Uri(baseUrl);
+
+                client.Timeout = TimeSpan.FromSeconds(
+                    configuration.GetValue<int>(
+                        "FitnessProfileService:TimeoutSeconds", 5));
+            });
 
         return services;
     }
