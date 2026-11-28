@@ -7,6 +7,7 @@ using TrainingService.Features.TrainingProgramFeature.Endpoints;
 using TrainingService.Infrastructure.DataAccess;
 using TrainingService.Infrastructure.Persistence;
 using TrainingService.Features.ProgramWorkoutSlotFeature.CreateProgramWorkoutSlot.Endpoints;
+using TrainingService.Features.UserTrainingProgramFeature.GetActiveTrainingProgramForUser.Endpoints;
 
 namespace TrainingService.Extensions;
 
@@ -64,6 +65,7 @@ public static class ServiceCollectionExtensions
     {
         app.MapBrowsePublishedProgramsEndpoint();
         app.MapCreateTrainingProgramEndpoint();
+        app.MapGetActiveTrainingProgramForUserEndpoint();
 
         return app;
     }
