@@ -68,16 +68,18 @@ public static class ServiceCollectionExtensions
     public static IEndpointRouteBuilder MapTrainingProgramEndpoints(
         this IEndpointRouteBuilder app)
     {
+        // Browse and create programs
         app.MapBrowsePublishedProgramsEndpoint();
         app.MapCreateTrainingProgramEndpoint();
 
-        //publish and archive endpoints 
+        // Publish and archive programs
         app.MapArchiveTrainingProgramEndpoint();
         app.MapPublishTrainingProgramEndpoint();
-        //program recommendations endpoint
+
+        // Program recommendations
         app.MapGetProgramRecommendationsEndpoint();
 
-        //preview and selection program selection endpoint
+        // Preview and select programs
         app.MapPreviewProgramSelectionEndpoint();
         app.MapSelectTrainingProgramEndpoint();
 
@@ -92,21 +94,25 @@ public static class ServiceCollectionExtensions
         return app;
     }
 
-
     public static IServiceCollection AddFitnessProfileClient(
-    this IServiceCollection services,
-    IConfiguration configuration)
+        this IServiceCollection services,
+        IConfiguration configuration)
     {
         services.AddHttpContextAccessor();
-        services.AddHttpClient<IFitnessProfileClient, FitnessProfileClient>(client =>
-        {
-            var baseUrl = configuration["FitnessProfileService:BaseUrl"]
-                ?? throw new InvalidOperationException("FitnessProfileService:BaseUrl is missing.");
 
-            client.BaseAddress = new Uri(baseUrl);
-            client.Timeout = TimeSpan.FromSeconds(
-                configuration.GetValue<int>("FitnessProfileService:TimeoutSeconds", 5));
-        });
+        services.AddHttpClient<IFitnessProfileClient, FitnessProfileClient>(
+            client =>
+            {
+                var baseUrl = configuration["FitnessProfileService:BaseUrl"]
+                    ?? throw new InvalidOperationException(
+                        "FitnessProfileService:BaseUrl is missing.");
+
+                client.BaseAddress = new Uri(baseUrl);
+
+                client.Timeout = TimeSpan.FromSeconds(
+                    configuration.GetValue<int>(
+                        "FitnessProfileService:TimeoutSeconds", 5));
+            });
 
         return services;
     }
