@@ -24,7 +24,7 @@ namespace TrainingService.Features.TrainingPrograms.SelectTrainingProgram.Handle
 
         public async Task<RequestResponse<Unit>> Handle(StopActiveTrainingProgramCommand request, CancellationToken cancellationToken)
         {
-            var oldActive = _mediator.Send(new GetActiveTrainingProgramQuery(request.UserId), cancellationToken);
+            var oldActive = await _mediator.Send(new GetActiveTrainingProgramQuery(request.UserId), cancellationToken);
 
             if (oldActive is null)
                 return RequestResponse<Unit>.Ok(Unit.Value, "No active program to stop.");

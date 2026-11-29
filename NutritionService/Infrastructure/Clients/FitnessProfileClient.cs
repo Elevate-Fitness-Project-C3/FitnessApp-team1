@@ -10,9 +10,6 @@ using NutritionService.Application.Common.Options;
 
 namespace NutritionService.Infrastructure.Clients;
 
-/// <summary>
-/// Typed HTTP client for interacting with Fitness Profile Service.
-/// </summary>
 public class FitnessProfileClient : IFitnessProfileClient
 {
     private readonly HttpClient _httpClient;

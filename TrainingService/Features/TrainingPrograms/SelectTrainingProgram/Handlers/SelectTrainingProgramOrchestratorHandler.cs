@@ -7,9 +7,8 @@ using TrainingService.Features.Common.UserTrainingPrograms.GetActiveTrainingProg
 using TrainingService.Features.Shared;
 using TrainingService.Features.TrainingPrograms.Common.GetProgramScoringDetails.Queries;
 using TrainingService.Features.TrainingPrograms.Common.Rules;
-using TrainingService.Features.TrainingPrograms.ProgramRecommendations.Clients;
-using TrainingService.Features.TrainingPrograms.SelectTrainingProgram.Commands;
 using TrainingService.Features.TrainingPrograms.SelectTrainingProgram.Orchestrator;
+using TrainingService.Infrastructure.Clients;
 
 namespace TrainingService.Features.TrainingPrograms.SelectTrainingProgram.Handlers
 {
@@ -37,8 +36,7 @@ namespace TrainingService.Features.TrainingPrograms.SelectTrainingProgram.Handle
 
         public async Task<RequestResponse<Unit>> Handle(SelectTrainingProgramOrchestrator request, CancellationToken cancellationToken)
         {
-
-            var scoringResult = await _mediator.Send( new GetProgramScoringDetailsQuery(request.ProgramId), cancellationToken);
+            var scoringResult = await _mediator.Send(new GetProgramScoringDetailsQuery(request.ProgramId), cancellationToken);
 
             if (!scoringResult.Success)
                 return RequestResponse<Unit>.Fail(scoringResult.Message, scoringResult.StatusCode);
@@ -61,7 +59,7 @@ namespace TrainingService.Features.TrainingPrograms.SelectTrainingProgram.Handle
             if (!activeResult.Success)
                 return RequestResponse<Unit>.Fail(activeResult.Message, activeResult.StatusCode);
 
-            if (activeResult.Data) 
+            if (activeResult.Data)
                 return RequestResponse<Unit>.Fail("You have an active training program. Please stop it first.", 409);
 
             var programEntity = new TrainingProgram
@@ -78,31 +76,23 @@ namespace TrainingService.Features.TrainingPrograms.SelectTrainingProgram.Handle
             var (_, warnings) = ProgramRecommendationRules.Calculate(programEntity, profile);
 
             if (warnings.Count > 0 && !request.AcceptWarnings)
-           
-                return RequestResponse<Unit>.Fail( "Program has compatibility warnings. Please review and confirm.",400,
+                return RequestResponse<Unit>.Fail("Program has compatibility warnings. Please review and confirm.", 400,
                     new Dictionary<string, string[]> { ["Warnings"] = warnings.ToArray() });
 
-            await _unitOfWork.ExecuteAsync(async ct =>
+            var newAttempt = new UserTrainingProgram
             {
+                Id = Guid.NewGuid(),
+                UserId = profile.UserId,
+                TrainingProgramId = programDto.ProgramId,
+                Status = AttemptStatus.Active,
+                StartedAt = DateTime.UtcNow,
+                CreatedAt = DateTime.UtcNow
+            };
 
-                var stopResult = await _mediator.Send(new StopActiveTrainingProgramCommand(profile.UserId), cancellationToken);
-
-                var newAttempt = new UserTrainingProgram
-                {
-                    Id = Guid.NewGuid(),
-                    UserId = profile.UserId,
-                    TrainingProgramId = programDto.ProgramId,
-                    Status = AttemptStatus.Active,
-                    StartedAt = DateTime.UtcNow,
-                    CreatedAt = DateTime.UtcNow
-                };
-
-                _userProgramRepo.Add(newAttempt);
-
-            }, cancellationToken);
+            _userProgramRepo.Add(newAttempt);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return RequestResponse<Unit>.Ok(Unit.Value, "Program selected successfully.");
         }
     }
 }
-
