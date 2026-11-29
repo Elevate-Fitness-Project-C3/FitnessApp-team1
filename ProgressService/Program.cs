@@ -2,6 +2,7 @@ using FitnessApp.Auth;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using ProgressService.Domain.IRepositories;
+using ProgressService.Features.AchievementsFeature.EndPoints;
 using ProgressService.Features.WeeklyStreakFeature.EndPoints;
 using ProgressService.Features.WorkoutHistoryFeature.EndPoints;
 using ProgressService.Features.WorkoutStatisticsFeature.EndPoints;
@@ -33,11 +34,16 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-if (app.Configuration.GetValue<bool>("Database:ApplyMigrationsOnStartup"))
+await using (var scope = app.Services.CreateAsyncScope())
 {
-    await using var scope = app.Services.CreateAsyncScope();
-    await scope.ServiceProvider.GetRequiredService<ProgressDbContext>()
-        .Database.MigrateAsync();
+    if (app.Configuration.GetValue<bool>("Database:ApplyMigrationsOnStartup"))
+    {
+        await scope.ServiceProvider.GetRequiredService<ProgressDbContext>()
+            .Database.MigrateAsync();
+    }
+
+    await scope.ServiceProvider.GetRequiredService<AchievementSeeder>()
+        .SeedAsync();
 }
 //if (app.Environment.IsDevelopment())
 //{
@@ -54,5 +60,6 @@ app.UseAuthorization();
 app.MapGetWorkoutHistory();
 app.MapGetProgressSummary();
 app.MapGetWeeklyStreak();
+app.MapGetUserAchievements();
 
 app.Run();
