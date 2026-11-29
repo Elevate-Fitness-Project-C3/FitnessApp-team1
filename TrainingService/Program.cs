@@ -6,7 +6,6 @@ using TrainingService.Features.WorkoutExercises;
 using TrainingService.Features.Workouts;
 using TrainingService.Infrastructure.Persistence;
 using FitnessApp.Auth;
-using TrainingService.Features.SetTrainingRefrence.EndPoint;
 using TrainingService.Features.ProgramWorkoutSlotFeature.CreateProgramWorkoutSlot.Endpoints;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -67,8 +66,6 @@ app.MapWorkoutsEndpoints();
 app.MapWorkoutExerciseEndpoints();
 app.MapTrainingProgramEndpoints();
 app.MapCreateProgramWorkoutSlotEndpoint();
-
-app.MapTrainingPreferencesEndpoint();
 
 
 
