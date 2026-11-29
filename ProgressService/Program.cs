@@ -7,6 +7,7 @@ using ProgressService.Features.WorkoutHistoryFeature.EndPoints;
 using ProgressService.Features.WorkoutStatisticsFeature.EndPoints;
 using ProgressService.Infrastrucure.DataAccess;
 using ProgressService.Infrastrucure.Persistence.Configurations;
+using ProgressService.Infrastrucure.Persistence.Seeding;
 using ProgressService.Messaging;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -21,6 +22,7 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddMediatR(typeof(Program).Assembly);
 builder.Services.AddMessaging(builder.Configuration);
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<AchievementSeeder>();
 
 //add authentication and authorization services
 builder.Services.AddFitnessAuth(builder.Configuration);
