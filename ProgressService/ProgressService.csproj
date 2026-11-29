@@ -28,6 +28,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Features\AchievementsFeature\Consumers\" />
     <Folder Include="Features\completedworkoutRecordFeature\EndPoints\" />
     <Folder Include="Features\completedworkoutRecordFeature\Queries\" />
   </ItemGroup>
