@@ -10,6 +10,7 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 COPY ["Fitness_Profile_Service/FitnessProfileService.csproj", "Fitness_Profile_Service/"]
+COPY ["BuildingBlocks/FitnessApp.Auth/FitnessApp.Auth.csproj", "BuildingBlocks/FitnessApp.Auth/"]
 RUN dotnet restore "./Fitness_Profile_Service/FitnessProfileService.csproj"
 COPY . .
 WORKDIR "/src/Fitness_Profile_Service"

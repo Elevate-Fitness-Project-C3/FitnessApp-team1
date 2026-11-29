@@ -8,7 +8,7 @@ services:
       ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=IdentityDb;User Id=sa;Password=${SQL_SA_PASSWORD:?SQL_SA_PASSWORD must be set};TrustServerCertificate=True"
       Email__Smtp__Host: mailhog
       Email__Smtp__Port: "1025"
-      Jwt__Secret: ${JWT_SIGNING_KEY:?JWT_SIGNING_KEY is required}
+
     ports:
       - "127.0.0.1:5001:8080"
     depends_on:
@@ -43,6 +43,8 @@ services:
     depends_on:
       sqlserver:
         condition: service_healthy
+      fitnessprofileservice:
+        condition: service_started
 
   progressservice:
     environment:
@@ -72,6 +74,8 @@ services:
     depends_on:
       sqlserver:
         condition: service_healthy
+      fitnessprofileservice:
+        condition: service_started
 
   paymentservice:
     environment:
