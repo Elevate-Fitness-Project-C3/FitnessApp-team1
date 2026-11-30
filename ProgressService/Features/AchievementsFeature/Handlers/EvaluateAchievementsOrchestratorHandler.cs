@@ -23,53 +23,59 @@ namespace ProgressService.Features.AchievementsFeature.Handlers
         }
         public async Task<RequestResponse<int>> Handle(EvaluateAchievementsOrchestrator request, CancellationToken cancellationToken)
         {
-            //1. Get the timestamps of the user's workouts:
+            //1. Read the facts that don't change between attempts
             var timestamps = await _mediator.Send(new GetWorkoutTimestampsQuery(request.UserId), cancellationToken);
-            if(!timestamps.Success)
+            if (!timestamps.Success)
                 return RequestResponse<int>.Fail(timestamps.Message, timestamps.StatusCode);
 
-            //2. Get the earned achievement ids for the user:
-            var earnedAchievementIds = await _mediator.Send(new GetEarnedAchievementIdsQuery(request.UserId), cancellationToken);
-            if (!earnedAchievementIds.Success)
-                return RequestResponse<int>.Fail(earnedAchievementIds.Message, earnedAchievementIds.StatusCode);
-
-            //3. Get the achievement catalog:
+            //2. Read the achievement catalog that doesn't change between attempts
             var catalog = await _mediator.Send(new GetAchievementCatalogQuery(), cancellationToken);
             if (!catalog.Success)
                 return RequestResponse<int>.Fail(catalog.Message, catalog.StatusCode);
 
-            //4. Calculate the total number of workouts and the longest streak:
-            var total = timestamps.Data!.Count;
+            //3. Calculate the facts that don't change between attempts
             var now = DateTime.UtcNow;
+            var total = timestamps.Data!.Count;
             var (_, longestStreak) = WeeklyStreakCalculator.Calculate(timestamps.Data!, now, CairoTime.Zone);
-            var alreadyEarned = earnedAchievementIds.Data!.ToHashSet();
 
-            //5. Determine which achievements to award:
-            var toAward = catalog.Data!
-                .Where(a=> !alreadyEarned.Contains(a.Id)) 
-                .Where(a => AchievementRules.IsSatisfied(a.RuleCode, total, longestStreak))
-                .ToList();
-
-            if(toAward.Count == 0)
-                return RequestResponse<int>.Ok(0);
-
-            //6. Award the achievements in a transaction:
-            try
+            //4. Attempt to award achievements, retrying if there are conflicts
+            const int maxAttempts = 3;
+            for (var attempt = 1; attempt <= maxAttempts; attempt++)
             {
-                await _unitOfWork.ExecuteAsync(async () =>
+                // Re-read what is already earned on EVERY attempt
+                var earned = await _mediator.Send(new GetEarnedAchievementIdsQuery(request.UserId), cancellationToken);
+                if (!earned.Success)
+                    return RequestResponse<int>.Fail(earned.Message, earned.StatusCode);
+
+                var alreadyEarned = earned.Data!.ToHashSet();
+
+                var toAward = catalog.Data!
+                    .Where(a => !alreadyEarned.Contains(a.Id))
+                    .Where(a => AchievementRules.IsSatisfied(a.RuleCode, total, longestStreak))
+                    .ToList();
+
+                if (toAward.Count == 0)
+                    return RequestResponse<int>.Ok(0);
+
+                try
                 {
-                    foreach (var achievement in toAward)
-                        await _mediator.Send(new AwardAchievementCommand(request.UserId, achievement.Id, now), cancellationToken);
-                }, cancellationToken);
+                    await _unitOfWork.ExecuteAsync(async () =>
+                    {
+                        foreach (var achievement in toAward)
+                            await _mediator.Send(new AwardAchievementCommand(request.UserId, achievement.Id, now), cancellationToken);
+                    }, cancellationToken);
 
-                return RequestResponse<int>.Ok(toAward.Count);
-            }
-            catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
-            {
-                // Someone granted it between our check and our save: a race, not a failure (AC03)
-                return RequestResponse<int>.Ok(0);
+                    return RequestResponse<int>.Ok(toAward.Count);
+                }
+                catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
+                {
+                    // Someone else awarded one of them. The transaction was rolled back, so loop:
+                    // re-read what is earned now and award only what is still missing.
+                }
             }
 
+            // Still conflicting after retries: let MassTransit retry the message
+            throw new InvalidOperationException("Achievement evaluation kept conflicting; retry later.");
         }
     }
 }
