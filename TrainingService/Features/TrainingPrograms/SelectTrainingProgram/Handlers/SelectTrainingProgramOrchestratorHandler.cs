@@ -14,20 +14,17 @@ namespace TrainingService.Features.TrainingPrograms.SelectTrainingProgram.Handle
 {
     public class SelectTrainingProgramCommandHandler : IRequestHandler<SelectTrainingProgramOrchestrator, RequestResponse<Unit>>
     {
-        private readonly IGenericRepository<TrainingProgram> _programRepo;
         private readonly IGenericRepository<UserTrainingProgram> _userProgramRepo;
         private readonly IFitnessProfileClient _profileClient;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMediator _mediator;
 
         public SelectTrainingProgramCommandHandler(
-            IGenericRepository<TrainingProgram> programRepo,
             IGenericRepository<UserTrainingProgram> userProgramRepo,
             IFitnessProfileClient profileClient,
             IUnitOfWork unitOfWork,
             IMediator mediator)
         {
-            _programRepo = programRepo;
             _userProgramRepo = userProgramRepo;
             _profileClient = profileClient;
             _unitOfWork = unitOfWork;
@@ -54,13 +51,16 @@ namespace TrainingService.Features.TrainingPrograms.SelectTrainingProgram.Handle
             if (profile is null || !profile.IsOnboardingCompleted)
                 return RequestResponse<Unit>.Fail("Please complete your fitness profile first.", 400);
 
+
             var activeResult = await _mediator.Send(new GetActiveTrainingProgramQuery(profile.UserId), cancellationToken);
 
-            if (!activeResult.Success)
-                return RequestResponse<Unit>.Fail(activeResult.Message, activeResult.StatusCode);
+            if (activeResult.Success)
+            {
+                if (activeResult.Data!.TrainingProgramId == request.ProgramId)
+                    return RequestResponse<Unit>.Ok(Unit.Value, "Program is already active.");
 
-            if (activeResult.Data)
-                return RequestResponse<Unit>.Fail("You have an active training program. Please stop it first.", 409);
+                return RequestResponse<Unit>.Fail( "You already have an active program. Use switch to change it.", 409);
+            }
 
             var programEntity = new TrainingProgram
             {

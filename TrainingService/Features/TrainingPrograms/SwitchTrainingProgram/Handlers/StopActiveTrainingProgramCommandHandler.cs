@@ -5,9 +5,9 @@ using TrainingService.Domain.Enums;
 using TrainingService.Domain.IRepositories;
 using TrainingService.Features.Common.UserTrainingPrograms.GetActiveTrainingProgram.Queries;
 using TrainingService.Features.Shared;
-using TrainingService.Features.TrainingPrograms.SelectTrainingProgram.Commands;
+using TrainingService.Features.TrainingPrograms.SwitchTrainingProgram.Commands;
 
-namespace TrainingService.Features.TrainingPrograms.SelectTrainingProgram.Handlers
+namespace TrainingService.Features.TrainingPrograms.SwitchTrainingProgram.Handlers
 {
     public class StopActiveTrainingProgramCommandHandler: IRequestHandler<StopActiveTrainingProgramCommand, RequestResponse<Unit>>
     {
@@ -24,21 +24,18 @@ namespace TrainingService.Features.TrainingPrograms.SelectTrainingProgram.Handle
 
         public async Task<RequestResponse<Unit>> Handle(StopActiveTrainingProgramCommand request, CancellationToken cancellationToken)
         {
-            var oldActive = await _mediator.Send(new GetActiveTrainingProgramQuery(request.UserId), cancellationToken);
-
-            if (oldActive is null)
-                return RequestResponse<Unit>.Ok(Unit.Value, "No active program to stop.");
-
-            var acrivateProgram = new UserTrainingProgram
+            var stopped = new UserTrainingProgram
             {
-                UserId = request.UserId,
+                Id = request.AttemptId,
                 Status = AttemptStatus.Stopped,
-                StartedAt = DateTime.UtcNow
+                StoppedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow
             };
 
-            _userProgramRepo.SaveInclude(acrivateProgram,
+            _userProgramRepo.SaveInclude(stopped,
                 nameof(UserTrainingProgram.Status),
-                nameof(UserTrainingProgram.StoppedAt));
+                nameof(UserTrainingProgram.StoppedAt),
+                nameof(UserTrainingProgram.UpdatedAt));
 
             return RequestResponse<Unit>.Ok(Unit.Value, "Active program stopped.");
         }
