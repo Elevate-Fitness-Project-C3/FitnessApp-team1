@@ -10,6 +10,7 @@ using NutritionService.Application.Commands.UpdateMeal;
 using NutritionService.Application.DTOs;
 using NutritionService.Application.Queries.BrowseMeals;
 using NutritionService.Application.Queries.GetMealById;
+using NutritionService.Application.Queries.GetMealRecommendations;
 
 namespace NutritionService.API.Endpoints;
 
@@ -27,6 +28,17 @@ public static class MealEndpoints
         })
         .WithName("BrowseMeals")
         .WithSummary("Browse active meals with optional search and type filtering");
+
+        group.MapGet("/recommendations", async ([AsParameters] GetMealRecommendationsQuery query, ISender mediator, CancellationToken cancellationToken) =>
+        {
+            var response = await mediator.Send(query, cancellationToken);
+            return Results.Ok(response);
+        })
+        .RequireAuthorization()
+        .WithName("GetMealRecommendations")
+        .WithSummary("Get personalized meal recommendations or active catalog fallback")
+        .Produces<MealRecommendationsResponse>(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status401Unauthorized);
 
         group.MapGet("/{id:guid}", async (Guid id, ISender mediator, CancellationToken cancellationToken) =>
         {
