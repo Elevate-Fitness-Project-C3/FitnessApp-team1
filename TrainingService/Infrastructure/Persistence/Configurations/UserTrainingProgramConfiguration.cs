@@ -15,9 +15,9 @@ public class UserTrainingProgramConfiguration : IEntityTypeConfiguration<UserTra
             .HasForeignKey(x => x.TrainingProgramId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasIndex(x => x.UserId)
-       .IsUnique()
-       .HasDatabaseName("UX_UserTrainingPrograms_UserId_Active")
-       .HasFilter("[Status] = 0 AND [IsDeleted] = 0");
+       // builder.HasIndex(x => x.UserId)
+       //.IsUnique()
+       //.HasDatabaseName("UX_UserTrainingPrograms_UserId_Active")
+       //.HasFilter("[Status] = 0 AND [IsDeleted] = 0");
     }
 }

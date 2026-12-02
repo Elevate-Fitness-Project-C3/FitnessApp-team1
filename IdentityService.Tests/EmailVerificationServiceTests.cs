@@ -15,6 +15,11 @@ public sealed class CapturingEmailSender : IEmailSender
     public List<(string To, string Code)> Sent { get; } = [];
     public string LastCode => Sent[^1].Code;
 
+    public Task SendAsync(string toEmail, string subject, string body, CancellationToken ct = default)
+    {
+        throw new NotImplementedException();
+    }
+
     public Task SendVerificationCodeAsync(string toEmail, string code, string body, CancellationToken ct = default)
     {
         lock (Sent) Sent.Add((toEmail, code));
