@@ -2,114 +2,114 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using NutritionService.Application.Common.Interfaces;
 using NutritionService.Application.DTOs;
-using NutritionService.Application.Queries.GetDailyCalorieTarget;
 using NutritionService.Domain.Entities;
 using NutritionService.Domain.Enums;
 
-namespace NutritionService.Application.Queries.GetMealRecommendations;
+namespace NutritionService.Application.Queries.GetRankedMeals;
 
-public class GetMealRecommendationsQueryHandler : IRequestHandler<GetMealRecommendationsQuery, MealRecommendationsResponse>
+public class GetRankedMealsQueryHandler : IRequestHandler<GetRankedMealsQuery, MealRecommendationsResponse>
 {
-    private readonly IGenericRepository<Meal> _mealRepository;
-    private readonly ISender _sender;
+    private const string GoodFitLabel = "Good fit";
+    private const string HigherCalorieLabel = "Higher calorie option";
+    private const string LighterOptionLabel = "Lighter option";
 
-    public GetMealRecommendationsQueryHandler(
-        IGenericRepository<Meal> mealRepository,
-        ISender sender)
+    private readonly IGenericRepository<Meal> _mealRepository;
+
+    public GetRankedMealsQueryHandler(IGenericRepository<Meal> mealRepository)
     {
         _mealRepository = mealRepository;
-        _sender = sender;
     }
 
-    public async Task<MealRecommendationsResponse> Handle(GetMealRecommendationsQuery request, CancellationToken cancellationToken)
+    public async Task<MealRecommendationsResponse> Handle(GetRankedMealsQuery request, CancellationToken cancellationToken)
     {
-        var target = await _sender.Send(new GetDailyCalorieTargetQuery(), cancellationToken);
-
-        var query = _mealRepository.GetTableNoTracking()
+        var baseQuery = _mealRepository.GetTableNoTracking()
             .Where(m => m.IsActive);
 
         if (request.Type.HasValue)
         {
-            query = query.Where(m => m.Type == request.Type.Value);
+            baseQuery = baseQuery.Where(m => m.Type == request.Type.Value);
         }
-
-        var candidates = await query
-            .Select(m => new MealCandidate(m.Id, m.Name, m.Type, m.Calories, m.ProteinGrams))
-            .ToListAsync(cancellationToken);
 
         var page = Math.Max(1, request.Page);
         var pageSize = Math.Clamp(request.PageSize, 1, 50);
+        long offset = (long)(page - 1) * pageSize;
 
-        if (target.IsAvailable && target.TargetCalories.HasValue)
+        var target = request.Target;
+
+        if (!target.IsAvailable || !target.TargetCalories.HasValue)
         {
-            var goal = target.Goal ?? NutritionGoal.Maintain;
-            var dailyTarget = target.TargetCalories.Value;
+            var totalCount = await baseQuery.CountAsync(cancellationToken);
 
-            var ranked = RankPersonalized(candidates, dailyTarget, goal);
-            var pagedItems = ranked
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToList();
+            List<MealRecommendationDto> fallbackItems = offset >= totalCount
+                ? []
+                : await baseQuery
+                    .OrderBy(m => m.Type)
+                    .ThenBy(m => m.Calories)
+                    .ThenByDescending(m => m.ProteinGrams)
+                    .ThenBy(m => m.Name)
+                    .ThenBy(m => m.Id)
+                    .Skip((int)offset)
+                    .Take(pageSize)
+                    .Select(m => new MealRecommendationDto(
+                        m.Id,
+                        m.Name,
+                        m.Type,
+                        m.Calories,
+                        (decimal)m.ProteinGrams,
+                        "Catalog meal",
+                        "Active catalog meal sorted by meal type and calories (personalized target unavailable)."))
+                    .ToListAsync(cancellationToken);
 
-            var message = string.IsNullOrWhiteSpace(target.Message)
-                ? $"Personalized meal suggestions ranked for your {goal} goal ({dailyTarget} kcal/day target)."
+            var fallbackMessage = string.IsNullOrWhiteSpace(target.Message)
+                ? "Personalized calorie target is unavailable; showing active catalog meals."
                 : target.Message;
 
             return new MealRecommendationsResponse(
-                IsPersonalized: true,
-                Goal: goal,
-                DailyTargetCalories: dailyTarget,
+                IsPersonalized: false,
+                Goal: target.Goal,
+                DailyTargetCalories: null,
                 Units: MealRecommendationsResponse.DefaultUnits,
-                Status: MealRecommendationsResponse.PersonalizedStatus,
-                Message: message,
+                Status: MealRecommendationsResponse.CatalogFallbackStatus,
+                Message: fallbackMessage,
                 PortionGuidance: MealRecommendationsResponse.DefaultPortionGuidance,
                 Disclaimer: DailyCalorieTargetResponse.GeneralEstimateDisclaimer,
-                Items: pagedItems,
+                Items: fallbackItems,
                 Page: page,
                 PageSize: pageSize,
-                TotalCount: ranked.Count
+                TotalCount: totalCount
             );
         }
 
-        var fallbackRanked = candidates
-            .OrderBy(m => m.Type)
-            .ThenBy(m => m.Calories)
-            .ThenByDescending(m => m.ProteinGrams)
-            .ThenBy(m => m.Name, StringComparer.Ordinal)
-            .ThenBy(m => m.Id)
-            .Select(m => new MealRecommendationDto(
-                Id: m.Id,
-                Name: m.Name,
-                Type: m.Type,
-                Calories: m.Calories,
-                ProteinGrams: (decimal)m.ProteinGrams,
-                SuitabilityLabel: "Catalog meal",
-                Reason: "Active catalog meal sorted by meal type and calories (personalized target unavailable)."
-            ))
-            .ToList();
+        var candidates = await baseQuery
+            .Select(m => new MealCandidate(m.Id, m.Name, m.Type, m.Calories, m.ProteinGrams))
+            .ToListAsync(cancellationToken);
 
-        var fallbackItems = fallbackRanked
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .ToList();
+        var goal = target.Goal ?? NutritionGoal.Maintain;
+        var dailyTarget = target.TargetCalories.Value;
 
-        var fallbackMessage = string.IsNullOrWhiteSpace(target.Message)
-            ? "Personalized calorie target is unavailable; showing active catalog meals."
+        var ranked = RankPersonalized(candidates, dailyTarget, goal);
+        var personalizedTotalCount = ranked.Count;
+        var pagedItems = offset >= personalizedTotalCount
+            ? []
+            : ranked.Skip((int)offset).Take(pageSize).ToList();
+
+        var message = string.IsNullOrWhiteSpace(target.Message)
+            ? $"Personalized meal suggestions ranked for your {goal} goal ({dailyTarget} kcal/day target)."
             : target.Message;
 
         return new MealRecommendationsResponse(
-            IsPersonalized: false,
-            Goal: target.Goal,
-            DailyTargetCalories: null,
+            IsPersonalized: true,
+            Goal: goal,
+            DailyTargetCalories: dailyTarget,
             Units: MealRecommendationsResponse.DefaultUnits,
-            Status: MealRecommendationsResponse.CatalogFallbackStatus,
-            Message: fallbackMessage,
+            Status: MealRecommendationsResponse.PersonalizedStatus,
+            Message: message,
             PortionGuidance: MealRecommendationsResponse.DefaultPortionGuidance,
             Disclaimer: DailyCalorieTargetResponse.GeneralEstimateDisclaimer,
-            Items: fallbackItems,
+            Items: pagedItems,
             Page: page,
             PageSize: pageSize,
-            TotalCount: fallbackRanked.Count
+            TotalCount: personalizedTotalCount
         );
     }
 
@@ -159,8 +159,14 @@ public class GetMealRecommendationsQueryHandler : IRequestHandler<GetMealRecomme
                 var sharePercent = (int)Math.Round(x.ShareRatio * 100);
                 var roundedShare = (int)Math.Round(x.ShareCalories);
                 var mealTypeLabel = x.Meal.Type.ToString().ToLowerInvariant();
+                var comparisonClause = suitability switch
+                {
+                    HigherCalorieLabel => $"higher calorie option compared with your {goal} per-{mealTypeLabel} portion reference",
+                    LighterOptionLabel => $"lighter option compared with your {goal} per-{mealTypeLabel} portion reference",
+                    _ => $"aligned with {goal} per-{mealTypeLabel} portion reference"
+                };
                 var reason =
-                    $"{x.Meal.Calories} kcal and {x.Meal.ProteinGrams:0.#} g protein; aligned with {goal} per-{mealTypeLabel} portion reference (~{roundedShare} kcal, {sharePercent}% of {dailyTargetCalories} kcal/day target).";
+                    $"{x.Meal.Calories} kcal and {x.Meal.ProteinGrams:0.#} g protein; {comparisonClause} (~{roundedShare} kcal, {sharePercent}% of {dailyTargetCalories} kcal/day target).";
 
                 return new MealRecommendationDto(
                     Id: x.Meal.Id,
@@ -188,15 +194,15 @@ public class GetMealRecommendationsQueryHandler : IRequestHandler<GetMealRecomme
     {
         if (calories > shareCalories * 1.15)
         {
-            return "Higher calorie option";
+            return HigherCalorieLabel;
         }
 
         if (calories < shareCalories * 0.75)
         {
-            return "Lighter option";
+            return LighterOptionLabel;
         }
 
-        return "Good fit";
+        return GoodFitLabel;
     }
 
     private sealed record MealCandidate(

@@ -6,11 +6,10 @@ using System.Text.Json.Serialization;
 using MediatR;
 using NutritionService.Application.Common.Models;
 using NutritionService.Application.DTOs;
+using NutritionService.Application.Orchestrators.GetMealRecommendations;
 using NutritionService.Application.Queries.GetDailyCalorieTarget;
-using NutritionService.Application.Queries.GetMealRecommendations;
 using NutritionService.Domain.Entities;
 using NutritionService.Domain.Enums;
-using NutritionService.Infrastructure.Persistence.Repositories;
 using Xunit;
 
 namespace NutritionService.Tests;
@@ -135,7 +134,12 @@ public class MealRecommendationsTests : IClassFixture<NutritionWebApplicationFac
         Assert.Contains("per-lunch portion reference", body.Items[0].Reason, StringComparison.OrdinalIgnoreCase);
 
         Assert.Equal("Lighter option", body.Items[2].SuitabilityLabel);
+        Assert.Contains("compared with", body.Items[2].Reason, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("aligned with", body.Items[2].Reason, StringComparison.OrdinalIgnoreCase);
+
         Assert.Equal("Higher calorie option", body.Items[3].SuitabilityLabel);
+        Assert.Contains("compared with", body.Items[3].Reason, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("aligned with", body.Items[3].Reason, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -270,19 +274,62 @@ public class MealRecommendationsTests : IClassFixture<NutritionWebApplicationFac
         Assert.Equal(["Lunch C"], page2.Items.Select(i => i.Name).ToArray());
     }
 
+    [Theory]
+    [InlineData(100_000_000)]
+    [InlineData(int.MaxValue)]
+    public async Task GetRecommendations_WithVeryLargePage_ReturnsEmptyItemsWithoutOverflow(int largePage)
+    {
+        var personalizedUserId = Guid.NewGuid();
+        var fallbackUserId = Guid.NewGuid();
+        _factory.ResetDatabase();
+
+        _factory.Seed(
+            Meal.Create("Lunch A", MealType.Lunch, 700, 40, DateTime.UtcNow),
+            Meal.Create("Lunch B", MealType.Lunch, 650, 35, DateTime.UtcNow));
+
+        // Personalized mode
+        _factory.Seed(NutritionPreference.Create(personalizedUserId, NutritionGoal.Maintain, DateTime.UtcNow));
+        _factory.FitnessProfileClientStub.Result = FitnessProfileResult.Success(2000);
+
+        var personalizedClient = CreateAuthenticatedClient(personalizedUserId);
+        var personalizedResponse = await personalizedClient.GetAsync(
+            $"/api/nutrition/meals/recommendations?page={largePage}&pageSize=50");
+
+        Assert.Equal(HttpStatusCode.OK, personalizedResponse.StatusCode);
+        var personalizedBody = await personalizedResponse.Content.ReadFromJsonAsync<MealRecommendationsResponse>(JsonOptions);
+        Assert.NotNull(personalizedBody);
+        Assert.True(personalizedBody.IsPersonalized);
+        Assert.Equal(largePage, personalizedBody.Page);
+        Assert.Equal(50, personalizedBody.PageSize);
+        Assert.Equal(2, personalizedBody.TotalCount);
+        Assert.Empty(personalizedBody.Items);
+
+        // Fallback mode
+        var fallbackClient = CreateAuthenticatedClient(fallbackUserId);
+        var fallbackResponse = await fallbackClient.GetAsync(
+            $"/api/nutrition/meals/recommendations?page={largePage}&pageSize=50");
+
+        Assert.Equal(HttpStatusCode.OK, fallbackResponse.StatusCode);
+        var fallbackBody = await fallbackResponse.Content.ReadFromJsonAsync<MealRecommendationsResponse>(JsonOptions);
+        Assert.NotNull(fallbackBody);
+        Assert.False(fallbackBody.IsPersonalized);
+        Assert.Equal(largePage, fallbackBody.Page);
+        Assert.Equal(50, fallbackBody.PageSize);
+        Assert.Equal(2, fallbackBody.TotalCount);
+        Assert.Empty(fallbackBody.Items);
+    }
+
     [Fact]
     public async Task GetRecommendations_PropagatesCallerCancellation()
     {
-        using var db = new TestDatabaseContext();
-        var mealRepository = new GenericRepository<Meal>(db.DbContext);
         var sender = new CancellingSender();
-        var handler = new GetMealRecommendationsQueryHandler(mealRepository, sender);
+        var handler = new GetMealRecommendationsOrchestratorHandler(sender);
 
         using var cts = new CancellationTokenSource();
         cts.Cancel();
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
-            () => handler.Handle(new GetMealRecommendationsQuery(), cts.Token));
+            () => handler.Handle(new GetMealRecommendationsOrchestratorRequest(), cts.Token));
     }
 
     private sealed class CancellingSender : ISender

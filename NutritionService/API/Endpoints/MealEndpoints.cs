@@ -8,9 +8,10 @@ using NutritionService.Application.Commands.CreateMeal;
 using NutritionService.Application.Commands.DeactivateMeal;
 using NutritionService.Application.Commands.UpdateMeal;
 using NutritionService.Application.DTOs;
+using NutritionService.Application.Orchestrators.GetMealRecommendations;
 using NutritionService.Application.Queries.BrowseMeals;
 using NutritionService.Application.Queries.GetMealById;
-using NutritionService.Application.Queries.GetMealRecommendations;
+using NutritionService.Domain.Enums;
 
 namespace NutritionService.API.Endpoints;
 
@@ -29,9 +30,11 @@ public static class MealEndpoints
         .WithName("BrowseMeals")
         .WithSummary("Browse active meals with optional search and type filtering");
 
-        group.MapGet("/recommendations", async ([AsParameters] GetMealRecommendationsQuery query, ISender mediator, CancellationToken cancellationToken) =>
+        group.MapGet("/recommendations", async (ISender mediator, CancellationToken cancellationToken, MealType? type = null, int page = 1, int pageSize = 10) =>
         {
-            var response = await mediator.Send(query, cancellationToken);
+            var response = await mediator.Send(
+                new GetMealRecommendationsOrchestratorRequest(type, page, pageSize),
+                cancellationToken);
             return Results.Ok(response);
         })
         .RequireAuthorization()
