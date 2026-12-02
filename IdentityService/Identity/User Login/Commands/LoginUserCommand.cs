@@ -51,10 +51,13 @@ public class LoginUserCommandHandler : IRequestHandler<LoginUserCommand, LoginRe
     private async Task<LoginResponse> CreateAccessTokenAsync(AppUser user,CancellationToken cancellationToken)
     {
 
-        var secret = _configuration["Jwt:Secret"];
-        
-        var tokenLifetimeInMinutes =
-            _configuration.GetValue<int>("Jwt:AccessTokenMinutes");
+        var secret = _configuration["Jwt:SigningKey"] ?? _configuration["Jwt:Secret"];
+        if (string.IsNullOrWhiteSpace(secret))
+        {
+            throw new InvalidOperationException("JWT signing key is not configured. Set Jwt:SigningKey.");
+        }
+
+        var tokenLifetimeInMinutes = _configuration.GetValue<int?>("Jwt:AccessTokenMinutes") ?? 60;
 
         var userRoles = await _userManager.GetRolesAsync(user);
         var claims = new List<Claim>

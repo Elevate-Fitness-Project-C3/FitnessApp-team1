@@ -4,6 +4,7 @@ using IdentityService.Api;
 using IdentityService.Application;
 using IdentityService.Application.Emails;
 using IdentityService.Application.Sessions;
+using IdentityService.Identity.CurrentUser;
 using IdentityService.Identity.User_Login.Endpoints;
 using IdentityService.Identity.User_Registration.Commands;
 using IdentityService.Identity.User_Registration.EndPoint;
@@ -12,19 +13,36 @@ using IdentityService.Infrastructure.Emails;
 using IdentityService.Infrastructure.Persistence.Contexts;
 using IdentityService.Infrastructure.Persistence.Seeding;
 using IdentityService.Infrastructure.Sessions;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        Description = "Paste the token only, without the word Bearer"
+    });
+
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+    });
+});
 builder.Services.AddEmailVerification(builder.Configuration);
 builder.Services.AddFitnessAuth(builder.Configuration);
-
 builder.Services.AddRateLimiter(config =>
 {
+    config.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     config.AddFixedWindowLimiter("fixed", options =>
     {
         options.Window = TimeSpan.FromMinutes(10);
@@ -51,6 +69,13 @@ builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
     options.SignIn.RequireConfirmedEmail = true;
 })
 .AddEntityFrameworkStores<AppDbContext>();
+
+builder.Services.Configure<AuthenticationOptions>(options =>
+{
+    options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+});
 
 builder.Services.Configure<PasswordResetOptions>(builder.Configuration.GetSection("PasswordReset"));
 builder.Services.AddSingleton<EmailQueue>();
@@ -111,6 +136,7 @@ app.UseAuthorization();
 
 app.MapEmailVerificationEndpoints();
 app.MapPasswordResetEndpoints();
+app.MapCurrentUserEndpoints();
 
 if (app.Environment.IsDevelopment())
 {
