@@ -11,8 +11,7 @@ using TrainingService.Infrastructure.Clients;
 
 namespace TrainingService.Features.TrainingPrograms.ProgramRecommendations.Handlers;
 
-public class GetProgramRecommendationsHandler
-    : IRequestHandler<GetProgramRecommendationsQuery, RequestResponse<List<ProgramRecommendationDto>>>
+public class GetProgramRecommendationsHandler: IRequestHandler<GetProgramRecommendationsQuery, RequestResponse<List<ProgramRecommendationDto>>>
 {
     private readonly IGenericRepository<TrainingProgram> _programRepo;
     private readonly IFitnessProfileClient _profileClient;
@@ -49,20 +48,37 @@ public class GetProgramRecommendationsHandler
         }
 
         var publishedPrograms = await _programRepo.GetAll()
-            .AsNoTracking()
-            .Where(p => p.Status == ProgramStatus.Published)
-            .ToListAsync(cancellationToken);
+           .Where(p => p.Status == ProgramStatus.Published)
+           .Select(p => new
+           {
+               p.Id,
+               p.Title,
+               p.Goal,
+               p.RequiredLevel,
+               p.DaysPerWeek,
+               p.Status,
+               p.AccessTier
+           })
+           .ToListAsync(cancellationToken);
 
         var recommendations = publishedPrograms
-            .Select(program =>
+            .Select(p =>
             {
-                var (score, warnings) = ProgramRecommendationRules.Calculate(program, profile);
-                return new ProgramRecommendationDto(
-                    program.Id,
-                    program.Title,
-                    score,
-                    warnings
-                );
+                var programEntity = new TrainingProgram
+                {
+                    Id = p.Id,
+                    Title = p.Title,
+                    Goal = p.Goal,
+                    RequiredLevel = p.RequiredLevel,
+                    DaysPerWeek = p.DaysPerWeek,
+                    Status = p.Status,
+                    AccessTier = p.AccessTier
+                };
+
+
+                var (score, warnings) = ProgramRecommendationRules.Calculate(programEntity, profile);
+
+                return new ProgramRecommendationDto(p.Id, p.Title, score, warnings);
             })
             .OrderByDescending(r => r.MatchScore)
             .ThenBy(r => r.Warnings.Count)
