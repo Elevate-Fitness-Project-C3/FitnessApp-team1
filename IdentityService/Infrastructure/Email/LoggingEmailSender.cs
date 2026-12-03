@@ -10,10 +10,4 @@ public sealed class LoggingEmailSender(ILogger<LoggingEmailSender> logger) : IEm
         logger.LogInformation("Verification email would be sent to {Email} (code not logged)", toEmail);
         return Task.CompletedTask;
     }
-
-    public Task SendAsync(string toEmail, string subject, string body, CancellationToken ct = default)
-    {
-        logger.LogInformation("Email '{Subject}' would be sent to {Email}", subject, toEmail);
-        return Task.CompletedTask;
-    }
 }

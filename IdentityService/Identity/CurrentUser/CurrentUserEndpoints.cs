@@ -12,17 +12,16 @@ public static class CurrentUserEndpoints
         {
             var user = await userManager.FindByIdAsync(currentUser.UserId.ToString());
             if (user is null)
-                return Results.NotFound();
+                return Results.Unauthorized();
 
             var roles = await userManager.GetRolesAsync(user);
 
             return Results.Ok(new
             {
                 id = user.Id,
-                userName = user.UserName,
                 email = user.Email,
+                userName = user.UserName,
                 emailConfirmed = user.EmailConfirmed,
-                isEnabled = user.IsEnabled,
                 roles
             });
         })

@@ -1,23 +1,19 @@
 using FitnessApp.Auth;
 using FluentValidation;
 using IdentityService.Api;
-using IdentityService.Application;
-using IdentityService.Application.Emails;
-using IdentityService.Application.Sessions;
+using IdentityService.Identity.ChangePassword;
 using IdentityService.Identity.CurrentUser;
 using IdentityService.Identity.User_Login.Endpoints;
 using IdentityService.Identity.User_Registration.Commands;
 using IdentityService.Identity.User_Registration.EndPoint;
 using IdentityService.Identity.User_Registration.Validation;
-using IdentityService.Infrastructure.Emails;
 using IdentityService.Infrastructure.Persistence.Contexts;
 using IdentityService.Infrastructure.Persistence.Seeding;
-using IdentityService.Infrastructure.Sessions;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -40,6 +36,63 @@ builder.Services.AddSwaggerGen(options =>
 });
 builder.Services.AddEmailVerification(builder.Configuration);
 builder.Services.AddFitnessAuth(builder.Configuration);
+builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+    .Configure<ILogger<Program>>((options, logger) =>
+    {
+        options.Events = new JwtBearerEvents
+        {
+            OnAuthenticationFailed = context =>
+            {
+                logger.LogWarning(
+                    context.Exception,
+                    "JWT authentication failed for {Path}.",
+                    context.Request.Path);
+                return Task.CompletedTask;
+            },
+            OnChallenge = async context =>
+            {
+                if (context.Response.HasStarted)
+                    return;
+
+                context.HandleResponse();
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                context.Response.Headers["WWW-Authenticate"] = "Bearer";
+                context.Response.ContentType = "application/problem+json";
+
+                var authorization = context.Request.Headers.Authorization.ToString();
+                var hasBearerToken = authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
+                    && authorization.Length > "Bearer ".Length;
+
+                var (code, detail) = context.AuthenticateFailure switch
+                {
+                    SecurityTokenExpiredException => (
+                        "token_expired",
+                        "The access token has expired. Log in again."),
+                    SecurityTokenInvalidSignatureException => (
+                        "invalid_signature",
+                        "The access token was signed by a different environment. Use a token from this IdentityService instance."),
+                    not null => (
+                        "invalid_token",
+                        "The access token is invalid. Log in again."),
+                    _ when !hasBearerToken => (
+                        "missing_token",
+                        "Send an Authorization header in this format: Bearer <accessToken>."),
+                    _ => (
+                        "unauthorized",
+                        "Authentication failed.")
+                };
+
+                await context.Response.WriteAsJsonAsync(new
+                {
+                    type = "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+                    title = "Unauthorized",
+                    status = StatusCodes.Status401Unauthorized,
+                    detail,
+                    code
+                });
+            }
+        };
+    });
 builder.Services.AddRateLimiter(config =>
 {
     config.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -55,9 +108,6 @@ builder.Services.AddMediatR(typeof(RegisterUserCommand).Assembly);
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
-builder.Services.AddDbContext<ResetPasswordDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"),
-        sql => sql.MigrationsHistoryTable("__EFMigrationsHistory_ResetPassword")));
 
 builder.Services.AddScoped<RoleSeeder>();
 
@@ -77,14 +127,20 @@ builder.Services.Configure<AuthenticationOptions>(options =>
     options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
 });
 
-builder.Services.Configure<PasswordResetOptions>(builder.Configuration.GetSection("PasswordReset"));
-builder.Services.AddSingleton<EmailQueue>();
-builder.Services.AddSingleton<IEmailQueue>(sp => sp.GetRequiredService<EmailQueue>());
-builder.Services.AddSingleton<IEmailQueueReader>(sp => sp.GetRequiredService<EmailQueue>());
-builder.Services.AddHostedService<EmailBackgroundService>();
-builder.Services.AddScoped<IRefreshSessionRevoker, RefreshSessionRevoker>();
-builder.Services.AddScoped<PasswordResetService>();
-builder.Services.TryAddSingleton(TimeProvider.System);
+// Safety net: even if a cookie-scheme endpoint is hit, never redirect to /Account/Login.
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Events.OnRedirectToLogin = context =>
+    {
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        return Task.CompletedTask;
+    };
+});
 
 var app = builder.Build();
 
@@ -111,11 +167,6 @@ await using (var scope = app.Services.CreateAsyncScope())
             .GetRequiredService<EmailVerificationDbContext>();
 
         await emailVerificationDbContext.Database.MigrateAsync();
-
-        var resetPasswordDbContext = scope.ServiceProvider
-            .GetRequiredService<ResetPasswordDbContext>();
-
-        await resetPasswordDbContext.Database.MigrateAsync();
     }
 }
 
@@ -135,8 +186,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapEmailVerificationEndpoints();
-app.MapPasswordResetEndpoints();
 app.MapCurrentUserEndpoints();
+app.MapChangePasswordEndpoints();
 
 if (app.Environment.IsDevelopment())
 {
@@ -148,3 +199,5 @@ await app.RegisterUser();
 app.UserLogin();
 
 app.Run();
+
+public partial class Program;
