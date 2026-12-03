@@ -62,18 +62,7 @@ namespace TrainingService.Features.TrainingPrograms.SelectTrainingProgram.Handle
                 return RequestResponse<Unit>.Fail( "You already have an active program. Use switch to change it.", 409);
             }
 
-            var programEntity = new TrainingProgram
-            {
-                Id = programDto.ProgramId,
-                Title = programDto.Title,
-                Goal = programDto.Goal,
-                RequiredLevel = programDto.Level,
-                DaysPerWeek = programDto.DaysPerWeek,
-                Status = programDto.Status,
-                AccessTier = programDto.AccessTier
-            };
-
-            var (_, warnings) = ProgramRecommendationRules.Calculate(programEntity, profile);
+            var (_, warnings) = ProgramRecommendationRules.Calculate( programDto.Goal,programDto.Level,programDto.DaysPerWeek,profile);
 
             if (warnings.Count > 0 && !request.AcceptWarnings)
                 return RequestResponse<Unit>.Fail("Program has compatibility warnings. Please review and confirm.", 400,

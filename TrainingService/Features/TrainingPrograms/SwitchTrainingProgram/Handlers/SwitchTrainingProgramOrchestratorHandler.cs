@@ -59,18 +59,8 @@ namespace TrainingService.Features.TrainingPrograms.SwitchTrainingProgram.Handle
             if (sessionResult.Data)
                 return RequestResponse<Unit>.Fail("You have an in-progress workout session. Please finish or cancel it first.", 409);
 
-            var newProgramEntity = new TrainingProgram
-            {
-                Id = newProgram.ProgramId,
-                Title = newProgram.Title,
-                Goal = newProgram.Goal,
-                RequiredLevel = newProgram.Level,
-                DaysPerWeek = newProgram.DaysPerWeek,
-                Status = newProgram.Status,
-                AccessTier = newProgram.AccessTier
-            };
+            var (_, warnings) = ProgramRecommendationRules.Calculate(newProgram.Goal, newProgram.Level, newProgram.DaysPerWeek, profile);
 
-            var (_, warnings) = ProgramRecommendationRules.Calculate(newProgramEntity, profile);
             if (warnings.Count > 0 && !request.AcceptWarnings)
             
                 return RequestResponse<Unit>.Fail("Program has compatibility warnings. Please review and confirm.",
