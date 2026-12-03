@@ -1,7 +1,7 @@
 ﻿using TrainingService.Domain.IRepositories;
-using TrainingService.Features.SessionExerciseFeature.DTOs;
 using TrainingService.Features.Shared;
 using Microsoft.EntityFrameworkCore;
+using TrainingService.Features.SessionExerciseFeature.DTOs.RecordPerformedExercises;
 
 namespace TrainingService.Features.SessionExerciseFeature.WorkoutExercise.Queries
 {

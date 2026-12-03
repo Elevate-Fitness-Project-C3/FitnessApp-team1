@@ -49,7 +49,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Features\SessionExerciseFeature\RecordPerformedExercise\Queries\" />
     <Folder Include="Features\SetTrainingRefrence\Command\" />
     <Folder Include="Features\SetTrainingRefrence\Orchestrator\" />
     <Folder Include="Features\UserTrainingProgramFeature\GetActiveTrainingProgramForUser\DTOs\" />

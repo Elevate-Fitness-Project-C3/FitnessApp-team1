@@ -1,7 +1,7 @@
 ﻿using MediatR;
 using TrainingService.Domain.Enums;
 using TrainingService.Features.Shared;
-using TrainingService.Features.SessionExerciseFeature.DTOs;
+using TrainingService.Features.SessionExerciseFeature.DTOs.RecordPerformedExercises;
 
 namespace TrainingService.Features.SessionExerciseFeature.RecordPerformedExercise.Commands;
 

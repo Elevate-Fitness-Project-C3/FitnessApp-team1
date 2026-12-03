@@ -2,7 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using TrainingService.Domain.Entities;
 using TrainingService.Domain.IRepositories;
-using TrainingService.Features.SessionExerciseFeature.DTOs;
+using TrainingService.Features.SessionExerciseFeature.DTOs.RecordPerformedExercises;
 using TrainingService.Features.Shared;
 
 namespace TrainingService.Features.SessionExerciseFeature.RecordPerformedExercise.Commands;

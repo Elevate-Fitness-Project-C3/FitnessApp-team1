@@ -1,4 +1,4 @@
-﻿namespace TrainingService.Features.SessionExerciseFeature.DTOs
+﻿namespace TrainingService.Features.SessionExerciseFeature.DTOs.RecordPerformedExercises
 {
     public class ExistingSessionExerciseDto
     {

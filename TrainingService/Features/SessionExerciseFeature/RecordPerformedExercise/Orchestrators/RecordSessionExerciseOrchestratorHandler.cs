@@ -1,6 +1,6 @@
 ﻿using MediatR;
 using TrainingService.Domain.Enums;
-using TrainingService.Features.SessionExerciseFeature.DTOs;
+using TrainingService.Features.SessionExerciseFeature.DTOs.RecordPerformedExercises;
 using TrainingService.Features.SessionExerciseFeature.RecordPerformedExercise.Commands;
 using TrainingService.Features.SessionExerciseFeature.SessionExercise.Queries;
 using TrainingService.Features.SessionExerciseFeature.WorkoutExercise.Queries;
@@ -16,26 +16,21 @@ public class RecordSessionExerciseOrchestratorHandler
     private readonly IMediator _mediator;
 
     public RecordSessionExerciseOrchestratorHandler(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
+    => _mediator = mediator;
 
     public async Task<RequestResponse<RecordPerformedExerciseDto>> Handle(
-        RecordSessionExerciseOrchestrator request,
-        CancellationToken ct)
+        RecordSessionExerciseOrchestrator request, CancellationToken ct)
     {
         var sessionResult = await _mediator.Send(
             new ExistingWorkoutSessionQuery(request.WorkoutSessionId), ct);
 
-        if (sessionResult.Data is null)
-            return RequestResponse<RecordPerformedExerciseDto>.Fail(
-                "Workout session not found.");
+        if (sessionResult.Data == null)
+            return RequestResponse<RecordPerformedExerciseDto>.Fail("Workout session not found.");
 
         var session = sessionResult.Data;
 
         if (session.Status != SessionStatus.InProgress)
-            return RequestResponse<RecordPerformedExerciseDto>.Fail(
-                "Workout session is not in progress.");
+            return RequestResponse<RecordPerformedExerciseDto>.Fail("Workout session is not in progress.");
 
         var workoutExerciseResult = await _mediator.Send(
             new ExistingWorkoutExerciseQuery(request.WorkoutExerciseId), ct);
@@ -63,17 +58,15 @@ public class RecordSessionExerciseOrchestratorHandler
                 "Session exercise not found.");
         }
 
-        if (existingResult.Data is not null &&
+        if (existingResult.Data != null &&
             (existingResult.Data.WorkoutSessionId != request.WorkoutSessionId ||
              existingResult.Data.WorkoutExerciseId != request.WorkoutExerciseId))
-        {
             return RequestResponse<RecordPerformedExerciseDto>.Fail(
                 "Session exercise does not match the requested workout exercise.");
-        }
+        
 
         if (request.WeightKg < 0)
-            return RequestResponse<RecordPerformedExerciseDto>.Fail(
-                "Weight cannot be negative.");
+            return RequestResponse<RecordPerformedExerciseDto>.Fail("Weight cannot be negative.");
 
         int? sets = null;
         int? reps = null;
@@ -116,8 +109,7 @@ public class RecordSessionExerciseOrchestratorHandler
 
             weight = request.WeightKg;
         }
-
-        return await _mediator.Send(
+        var saveResult = await _mediator.Send(
             new SaveSessionExerciseCommand(
                 request.SessionExerciseId,
                 request.WorkoutSessionId,
@@ -127,5 +119,8 @@ public class RecordSessionExerciseOrchestratorHandler
                 reps,
                 duration,
                 weight), ct);
+        if(!saveResult.Success)
+            return RequestResponse<RecordPerformedExerciseDto>.Fail(saveResult.Message);
+        return RequestResponse<RecordPerformedExerciseDto>.Ok(saveResult.Data);
     }
 }

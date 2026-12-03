@@ -2,7 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using TrainingService.Domain.Entities;
 using TrainingService.Domain.IRepositories;
-using TrainingService.Features.SessionExerciseFeature.DTOs;
+using TrainingService.Features.SessionExerciseFeature.DTOs.RecordPerformedExercises;
 using TrainingService.Features.Shared;
 
 namespace TrainingService.Features.SessionExerciseFeature.SessionExercise.Queries;
@@ -15,9 +15,8 @@ public class GetSessionExerciseQueryHandler
 
     public GetSessionExerciseQueryHandler(
         IGenericRepository<Domain.Entities.SessionExercise> sessionExerciseRepo)
-    {
-        _sessionExerciseRepo = sessionExerciseRepo;
-    }
+    => _sessionExerciseRepo = sessionExerciseRepo;
+    
 
     public async Task<RequestResponse<ExistingSessionExerciseDto>> Handle(
         GetSessionExerciseQuery request,
@@ -46,7 +45,7 @@ public class GetSessionExerciseQueryHandler
             })
             .FirstOrDefaultAsync(ct);
 
-        if (result is null)
+        if (result == null)
             return RequestResponse<ExistingSessionExerciseDto>.Fail(
                 "Session exercise not found.");
 
