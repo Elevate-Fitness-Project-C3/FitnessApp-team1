@@ -1,7 +1,11 @@
 using ProgressService.Domain.Entities;
+using ProgressService.Features.AchievementsFeature.DTOs;
+using ProgressService.Features.WeeklyStreakFeature.DTOs;
 using ProgressService.Features.WorkoutHistoryFeature.DTOs;
 using ProgressService.Features.WorkoutStatisticsFeature.DTOs;
 using ProgressService.Shared;
+using ProgressService.ViewModels.UserAchievement;
+using ProgressService.ViewModels.WeeklyStreak;
 using ProgressService.ViewModels.WorkoutHistory;
 using ProgressService.ViewModels.WorkoutStatistics;
 
@@ -52,5 +56,25 @@ public static class MappingExtensions
         page.PageIndex,
         page.PageSize);
 
+
+    // ═══════════════════════════════════════════════════════
+    //  WeeklyStreak MAPPINGS
+    // ═══════════════════════════════════════════════════════
+    public static StreakViewModel ToViewModel(this StreakDto dto) => new()
+    {
+        CurrentStreak = dto.CurrentStreak,
+        LongestStreak = dto.LongestStreak
+    };
+
+
+    // ═══════════════════════════════════════════════════════
+    //  UserAchievement MAPPINGS
+    // ═══════════════════════════════════════════════════════
+    public static UserAchievementViewModel ToViewModel(this UserAchievementDto dto) => new()
+    {
+        AchievementName = dto.AchievementName,
+        Description = dto.Description,
+        EarnedAtUtc = dto.EarnedAtUtc
+    };
 
 }

@@ -39,7 +39,7 @@ namespace ProgressService.Infrastrucure.Persistence.Configurations
             builder.Property(x => x.Description).IsRequired().HasMaxLength(500);
             builder.Property(x => x.RuleCode).IsRequired().HasMaxLength(50);
 
-            builder.HasIndex(x => x.RuleCode).IsUnique();  
+            builder.HasIndex(x => x.RuleCode).IsUnique();
         }
 
         public void Configure(EntityTypeBuilder<UserAchievement> builder)

@@ -81,6 +81,11 @@ public sealed class IdentityApiFactory : WebApplicationFactory<Program>
             services.RemoveAll<IDbContextOptionsConfiguration<EmailVerificationDbContext>>();
             services.RemoveAll<EmailVerificationDbContext>();
             services.AddDbContext<EmailVerificationDbContext>(options => options.UseSqlite(_connection));
+
+            services.RemoveAll<DbContextOptions<ResetPasswordDbContext>>();
+            services.RemoveAll<IDbContextOptionsConfiguration<ResetPasswordDbContext>>();
+            services.RemoveAll<ResetPasswordDbContext>();
+            services.AddDbContext<ResetPasswordDbContext>(options => options.UseSqlite(_connection));
         });
     }
 

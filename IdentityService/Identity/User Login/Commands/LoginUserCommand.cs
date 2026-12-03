@@ -57,7 +57,7 @@ public class LoginUserCommandHandler : IRequestHandler<LoginUserCommand, LoginRe
             throw new InvalidOperationException("JWT signing key is not configured. Set Jwt:SigningKey.");
         }
 
-        var tokenLifetimeInMinutes = _configuration.GetValue<int?>("Jwt:AccessTokenMinutes") ?? 60;
+        var tokenLifetimeInMinutes = _configuration.GetValue<int?>("Jwt:AccessTokenMinutes") ?? 15;
 
         var userRoles = await _userManager.GetRolesAsync(user);
         var claims = new List<Claim>
@@ -70,7 +70,7 @@ public class LoginUserCommandHandler : IRequestHandler<LoginUserCommand, LoginRe
 
         foreach (var role in userRoles)
         {
-            claims.Add(new Claim(ClaimTypes.Role, role));
+            claims.Add(new Claim("role", role));
         }
 
         var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));

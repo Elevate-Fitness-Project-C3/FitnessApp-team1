@@ -1,4 +1,4 @@
-﻿
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" Sdk="Microsoft.Docker.Sdk">
   <PropertyGroup Label="Globals">
     <ProjectVersion>2.1</ProjectVersion>
@@ -7,7 +7,6 @@
     <DockerComposeProjectName>fitnessapp-team1</DockerComposeProjectName>
     <!-- Avoid VS Fast Mode bind-mounting HotReload/debugger from the VS install dir, which can trigger DT1001 directory-sharing errors in Docker Desktop. -->
     <DockerDevelopmentMode>Regular</DockerDevelopmentMode>
-    <UserSecretsId>7240072f-5baa-4b86-b84d-6c852b981457</UserSecretsId>
   </PropertyGroup>
   <ItemGroup>
     <None Include="docker-compose.override.yml">

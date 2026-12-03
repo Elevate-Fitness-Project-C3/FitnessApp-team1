@@ -28,8 +28,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Features\AchievementsFeature\Consumers\" />
     <Folder Include="Features\completedworkoutRecordFeature\EndPoints\" />
     <Folder Include="Features\completedworkoutRecordFeature\Queries\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BuildingBlocks\FitnessApp.Auth\FitnessApp.Auth.csproj" />
   </ItemGroup>
 
 </Project>
