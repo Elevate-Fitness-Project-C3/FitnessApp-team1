@@ -18,12 +18,12 @@ public class SaveSessionExerciseCommandHandler
     {
         _sessionExerciseRepo = sessionExerciseRepo;
     }
-
     public async Task<RequestResponse<RecordPerformedExerciseDto>> Handle(
-        SaveSessionExerciseCommand request,
-        CancellationToken ct)
+    SaveSessionExerciseCommand request,
+    CancellationToken ct)
     {
         Domain.Entities.SessionExercise? entity;
+        bool isNew = false;
 
         if (request.SessionExerciseId.HasValue)
         {
@@ -35,8 +35,10 @@ public class SaveSessionExerciseCommandHandler
                     ct);
 
             if (entity is null)
+            {
                 return RequestResponse<RecordPerformedExerciseDto>.Fail(
                     "Session exercise not found.");
+            }
         }
         else
         {
@@ -54,7 +56,7 @@ public class SaveSessionExerciseCommandHandler
                     WorkoutExerciseId = request.WorkoutExerciseId
                 };
 
-                _sessionExerciseRepo.Add(entity);
+                isNew = true;
             }
         }
 
@@ -64,10 +66,19 @@ public class SaveSessionExerciseCommandHandler
         entity.DurationSeconds = request.DurationSeconds;
         entity.WeightKg = request.WeightKg;
 
-        if (request.SessionExerciseId.HasValue ||
-            entity.Id != Guid.Empty)
+        if (isNew)
         {
-            _sessionExerciseRepo.Update(entity);
+            _sessionExerciseRepo.Add(entity);
+        }
+        else
+        {
+            _sessionExerciseRepo.SaveInclude(
+                entity,
+                nameof(entity.Status),
+                nameof(entity.CompletedSets),
+                nameof(entity.CompletedReps),
+                nameof(entity.DurationSeconds),
+                nameof(entity.WeightKg));
         }
 
         await _sessionExerciseRepo.SaveChangesAsync(ct);
