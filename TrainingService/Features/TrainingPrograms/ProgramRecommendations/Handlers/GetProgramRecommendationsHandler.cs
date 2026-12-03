@@ -24,9 +24,7 @@ public class GetProgramRecommendationsHandler: IRequestHandler<GetProgramRecomme
         _profileClient = profileClient;
     }
 
-    public async Task<RequestResponse<List<ProgramRecommendationDto>>> Handle(
-        GetProgramRecommendationsQuery request,
-        CancellationToken cancellationToken)
+    public async Task<RequestResponse<List<ProgramRecommendationDto>>> Handle( GetProgramRecommendationsQuery request, CancellationToken cancellationToken)
     {
         UserProfileDto? profile;
         try
@@ -62,29 +60,23 @@ public class GetProgramRecommendationsHandler: IRequestHandler<GetProgramRecomme
            .ToListAsync(cancellationToken);
 
         var recommendations = publishedPrograms
-            .Select(p =>
-            {
-                var programEntity = new TrainingProgram
-                {
-                    Id = p.Id,
-                    Title = p.Title,
-                    Goal = p.Goal,
-                    RequiredLevel = p.RequiredLevel,
-                    DaysPerWeek = p.DaysPerWeek,
-                    Status = p.Status,
-                    AccessTier = p.AccessTier
-                };
+    .Select(p =>
+    {
+        var (score, warnings) = ProgramRecommendationRules.Calculate(
+            p.Goal,           // FitnessGoal (Enum)
+            p.RequiredLevel,  
+            p.DaysPerWeek,    
+            profile);
 
-
-                var (score, warnings) = ProgramRecommendationRules.Calculate(programEntity, profile);
-
-                return new ProgramRecommendationDto(p.Id, p.Title, score, warnings);
-            })
-            .OrderByDescending(r => r.MatchScore)
-            .ThenBy(r => r.Warnings.Count)
-            .ThenBy(r => r.Title)
-            .ToList();
+        return new ProgramRecommendationDto(p.Id, p.Title, score, warnings);
+    })
+    .OrderByDescending(r => r.MatchScore)
+    .ThenBy(r => r.Warnings.Count)
+    .ThenBy(r => r.Title)
+    .ToList();
 
         return RequestResponse<List<ProgramRecommendationDto>>.Ok(recommendations);
+
+
     }
 }

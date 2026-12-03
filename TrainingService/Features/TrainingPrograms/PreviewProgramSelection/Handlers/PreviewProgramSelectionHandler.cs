@@ -51,7 +51,7 @@ namespace TrainingService.Features.TrainingPrograms.PreviewProgramSelection.Hand
                     .Fail("Please complete your fitness profile first.", 400);
 
             // we gt the warinig only here because we want to show the user if the program is compatible or not, and if not, what are the reasons.
-            var (_, warnings) = ProgramRecommendationRules.Calculate(programEntity, profile);
+            var (_, warnings) = ProgramRecommendationRules.Calculate(program.Goal,program.Level,  program.DaysPerWeek,profile);
 
             var isPremium = program.AccessTier == AccessTier.Premium;
             var canSelect = program.Status == ProgramStatus.Published && !isPremium;

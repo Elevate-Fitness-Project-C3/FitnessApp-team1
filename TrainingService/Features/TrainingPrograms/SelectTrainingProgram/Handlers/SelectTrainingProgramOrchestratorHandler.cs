@@ -14,20 +14,17 @@ namespace TrainingService.Features.TrainingPrograms.SelectTrainingProgram.Handle
 {
     public class SelectTrainingProgramCommandHandler : IRequestHandler<SelectTrainingProgramOrchestrator, RequestResponse<Unit>>
     {
-        private readonly IGenericRepository<TrainingProgram> _programRepo;
         private readonly IGenericRepository<UserTrainingProgram> _userProgramRepo;
         private readonly IFitnessProfileClient _profileClient;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMediator _mediator;
 
         public SelectTrainingProgramCommandHandler(
-            IGenericRepository<TrainingProgram> programRepo,
             IGenericRepository<UserTrainingProgram> userProgramRepo,
             IFitnessProfileClient profileClient,
             IUnitOfWork unitOfWork,
             IMediator mediator)
         {
-            _programRepo = programRepo;
             _userProgramRepo = userProgramRepo;
             _profileClient = profileClient;
             _unitOfWork = unitOfWork;
@@ -54,26 +51,18 @@ namespace TrainingService.Features.TrainingPrograms.SelectTrainingProgram.Handle
             if (profile is null || !profile.IsOnboardingCompleted)
                 return RequestResponse<Unit>.Fail("Please complete your fitness profile first.", 400);
 
+
             var activeResult = await _mediator.Send(new GetActiveTrainingProgramQuery(profile.UserId), cancellationToken);
 
-            if (!activeResult.Success)
-                return RequestResponse<Unit>.Fail(activeResult.Message, activeResult.StatusCode);
-
-            if (activeResult.Data)
-                return RequestResponse<Unit>.Fail("You have an active training program. Please stop it first.", 409);
-
-            var programEntity = new TrainingProgram
+            if (activeResult.Success)
             {
-                Id = programDto.ProgramId,
-                Title = programDto.Title,
-                Goal = programDto.Goal,
-                RequiredLevel = programDto.Level,
-                DaysPerWeek = programDto.DaysPerWeek,
-                Status = programDto.Status,
-                AccessTier = programDto.AccessTier
-            };
+                if (activeResult.Data!.TrainingProgramId == request.ProgramId)
+                    return RequestResponse<Unit>.Ok(Unit.Value, "Program is already active.");
 
-            var (_, warnings) = ProgramRecommendationRules.Calculate(programEntity, profile);
+                return RequestResponse<Unit>.Fail( "You already have an active program. Use switch to change it.", 409);
+            }
+
+            var (_, warnings) = ProgramRecommendationRules.Calculate( programDto.Goal,programDto.Level,programDto.DaysPerWeek,profile);
 
             if (warnings.Count > 0 && !request.AcceptWarnings)
                 return RequestResponse<Unit>.Fail("Program has compatibility warnings. Please review and confirm.", 400,
