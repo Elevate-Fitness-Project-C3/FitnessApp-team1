@@ -19,5 +19,8 @@ public class WorkoutSessionConfiguration : IEntityTypeConfiguration<WorkoutSessi
             .WithMany(s => s.WorkoutSessions)
             .HasForeignKey(x => x.ProgramWorkoutSlotId)
             .OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(x => x.UserId)
+            .IsUnique()
+            .HasFilter("[Status] = 0 AND [IsDeleted] = 0");
     }
 }

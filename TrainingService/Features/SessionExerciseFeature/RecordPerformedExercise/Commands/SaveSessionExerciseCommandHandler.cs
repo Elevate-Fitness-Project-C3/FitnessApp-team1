@@ -65,6 +65,7 @@ public class SaveSessionExerciseCommandHandler
         entity.CompletedReps = request.CompletedReps;
         entity.DurationSeconds = request.DurationSeconds;
         entity.WeightKg = request.WeightKg;
+        entity.UpdatedAt = DateTime.UtcNow;
 
         if (isNew)
         {
@@ -78,7 +79,8 @@ public class SaveSessionExerciseCommandHandler
                 nameof(entity.CompletedSets),
                 nameof(entity.CompletedReps),
                 nameof(entity.DurationSeconds),
-                nameof(entity.WeightKg));
+                nameof(entity.WeightKg),
+                nameof(entity.UpdatedAt));
         }
 
         await _sessionExerciseRepo.SaveChangesAsync(ct);

@@ -119,7 +119,7 @@ public class RecordSessionExerciseOrchestratorHandler
                 reps,
                 duration,
                 weight), ct);
-        if(!saveResult.Success)
+        if(!saveResult.Success || saveResult.Data == null)
             return RequestResponse<RecordPerformedExerciseDto>.Fail(saveResult.Message);
         return RequestResponse<RecordPerformedExerciseDto>.Ok(saveResult.Data);
     }
