@@ -60,17 +60,19 @@ public class LoginUserCommandHandler : IRequestHandler<LoginUserCommand, LoginRe
         var tokenLifetimeInMinutes = _configuration.GetValue<int?>("Jwt:AccessTokenMinutes") ?? 60;
 
         var userRoles = await _userManager.GetRolesAsync(user);
+
+
         var claims = new List<Claim>
         {
             new Claim(JwtRegisteredClaimNames.Sub, user.Id),
-            new Claim(ClaimTypes.NameIdentifier, user.Id),
-            new Claim(ClaimTypes.Email, user.Email ?? string.Empty),
+            new Claim(JwtRegisteredClaimNames.NameId, user.Id),
+            new Claim(JwtRegisteredClaimNames.Email, user.Email ?? string.Empty),
             new Claim(JwtRegisteredClaimNames.Jti,Guid.NewGuid().ToString())
         };
 
         foreach (var role in userRoles)
         {
-            claims.Add(new Claim(ClaimTypes.Role, role));
+            claims.Add(new Claim("role", role));
         }
 
         var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));

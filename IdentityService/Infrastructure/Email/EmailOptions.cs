@@ -12,6 +12,6 @@ public sealed class SmtpOptions
 {
     public string Host { get; set; } = "";
     public int Port { get; set; } = 25;
-    public string? Username { get; set; } // optional (MailHog needs none)
-    public string? Password { get; set; } // secret: env var only
+    public string? Username { get; set; }
+    public string? Password { get; set; }
 }

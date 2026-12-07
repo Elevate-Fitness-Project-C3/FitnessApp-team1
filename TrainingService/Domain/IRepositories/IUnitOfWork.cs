@@ -1,4 +1,3 @@
-﻿
 namespace TrainingService.Domain.IRepositories
 {
     public interface IUnitOfWork : IDisposable

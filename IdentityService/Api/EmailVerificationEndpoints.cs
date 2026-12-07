@@ -30,7 +30,7 @@ public static class EmailVerificationEndpoints
             if (!string.IsNullOrWhiteSpace(req.Email))
                 await svc.ResendAsync(req.Email, ct);
 
-            // Same response whether or not the email exists / is confirmed / is in cooldown.
+
             return Results.Accepted(value: new
             {
                 message = "If the email is registered and not yet verified, a new code has been sent."
@@ -40,7 +40,7 @@ public static class EmailVerificationEndpoints
         return app;
     }
 
-    /// <summary>Development only: stands in for registration until ID-01 is wired.</summary>
+
     public static IEndpointRouteBuilder MapDevFakeRegistration(this IEndpointRouteBuilder app)
     {
         app.MapPost("/api/dev/fake-register", async (FakeRegisterRequest req, IUserEmailStore store,

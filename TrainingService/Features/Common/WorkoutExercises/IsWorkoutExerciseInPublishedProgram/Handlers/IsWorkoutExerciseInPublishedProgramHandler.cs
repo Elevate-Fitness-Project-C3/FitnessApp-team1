@@ -1,6 +1,6 @@
-﻿using MediatR;
+using MediatR;
 using TrainingService.Domain.Entities;
-using Microsoft.EntityFrameworkCore; 
+using Microsoft.EntityFrameworkCore;
 using TrainingService.Domain.Enums;
 using TrainingService.Domain.IRepositories;
 using TrainingService.Features.Common.WorkoutExercises.IsWorkoutExerciseInPublishedProgram.Queries;

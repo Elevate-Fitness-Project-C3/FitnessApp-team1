@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using System.Security.AccessControl;
 using TrainingService.Features.ProgramWorkoutSlotFeature.Commands;
 using TrainingService.Features.ProgramWorkoutSlotFeature.Orchestrator;
@@ -47,7 +47,7 @@ namespace TrainingService.Features.ProgramWorkoutSlotFeature.Handlers
                 request.ProgramId,
                 request.WorkoutId,
                 request.WeekNumber,
-                request.DayNumber   
+                request.DayNumber
             ), cancellationToken);
 
             if (!command.Success)

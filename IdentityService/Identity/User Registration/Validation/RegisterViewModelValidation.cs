@@ -1,11 +1,11 @@
-﻿using FluentValidation;
+using FluentValidation;
 using IdentityService.Identity.User_Registration.ViewModels;
 
 namespace IdentityService.Identity.User_Registration.Validation
 {
     public class RegisterViewModelValidation :AbstractValidator<RegisterUserViewModel>
     {
-        public RegisterViewModelValidation() 
+        public RegisterViewModelValidation()
         {
             RuleFor(x => x.UserName)
             .NotEmpty()
@@ -23,6 +23,6 @@ namespace IdentityService.Identity.User_Registration.Validation
             .Equal(x => x.Password)
             .WithMessage("Password and Confirm Password must match.");
         }
-        
+
     }
 }

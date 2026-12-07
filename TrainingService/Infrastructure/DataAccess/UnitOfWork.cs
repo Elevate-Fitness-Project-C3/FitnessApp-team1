@@ -1,4 +1,3 @@
-
 using Microsoft.EntityFrameworkCore.Storage;
 using TrainingService.Domain.IRepositories;
 using TrainingService.Infrastructure.Persistence;

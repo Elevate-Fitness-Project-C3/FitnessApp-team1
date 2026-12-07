@@ -28,7 +28,7 @@ public static class EmailVerificationServiceCollectionExtensions
                 sql => sql.MigrationsHistoryTable("__EFMigrationsHistory_Verification")));
 
         services.AddScoped<IEmailVerificationService, EmailVerificationService>();
-        services.AddScoped<IEmailSender, SmtpEmailSender>(); // swap for LoggingEmailSender if you want no SMTP
+        services.AddScoped<IEmailSender, SmtpEmailSender>();
 
         services.AddScoped<IUserEmailStore, IdentityUserEmailStore>();
 

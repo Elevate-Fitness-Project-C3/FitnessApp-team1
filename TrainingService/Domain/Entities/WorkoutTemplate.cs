@@ -3,7 +3,7 @@ namespace TrainingService.Domain.Entities;
 using TrainingService.Domain.Common;
 using TrainingService.Domain.Enums;
 
-//Workout
+
 public class WorkoutTemplate : BaseEntity
 {
     public string Title { get; set; } = null!;

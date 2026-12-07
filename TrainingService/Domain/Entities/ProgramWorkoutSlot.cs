@@ -2,7 +2,7 @@ namespace TrainingService.Domain.Entities;
 
 using TrainingService.Domain.Common;
 
-//ProgramWorkout ==> One day in a program
+
 public class ProgramWorkoutSlot : BaseEntity
 {
     public Guid ProgramId { get; set; }

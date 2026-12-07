@@ -1,6 +1,4 @@
-@ProgressService_HostAddress = http://localhost:5252
+@ProgressService_HostAddress = http:
 
 GET {{ProgressService_HostAddress}}/weatherforecast/
 Accept: application/json
-
-###

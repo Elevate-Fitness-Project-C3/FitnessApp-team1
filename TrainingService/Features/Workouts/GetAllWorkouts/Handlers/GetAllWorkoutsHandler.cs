@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.EntityFrameworkCore;
 using TrainingService.Domain.Entities;
 using TrainingService.Domain.IRepositories;
@@ -31,7 +31,7 @@ namespace TrainingService.Features.Workouts.GetAllWorkouts.Handlers
 
                 query = query.Where(w => w.Difficulty == request.Difficulty.Value);
 
-            var pagedResult = await query   
+            var pagedResult = await query
                 .OrderBy(w => w.Title)
                 .Select(w => new WorkoutDto(
                     w.Id,
@@ -41,7 +41,7 @@ namespace TrainingService.Features.Workouts.GetAllWorkouts.Handlers
                     w.EstimatedDurationMinutes
                 )).ToPagedResultAsync(request.PageIndex, request.PageSize, cancellationToken);
 
-            return RequestResponse<PagedResult<WorkoutDto>>.Ok(pagedResult, "Workouts retrieved successfully."); 
+            return RequestResponse<PagedResult<WorkoutDto>>.Ok(pagedResult, "Workouts retrieved successfully.");
         }
     }
 }

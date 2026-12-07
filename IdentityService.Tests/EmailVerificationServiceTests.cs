@@ -22,9 +22,7 @@ public sealed class CapturingEmailSender : IEmailSender
     }
 }
 
-/// <summary>
-/// File-based SQLite so several DbContexts (= several parallel requests) hit one real database.
-/// </summary>
+
 public sealed class TestEnv : IDisposable
 {
     private readonly string _dbPath = Path.Combine(Path.GetTempPath(), $"verif-{Guid.NewGuid():N}.db");
@@ -56,7 +54,7 @@ public sealed class TestEnv : IDisposable
     public void Dispose()
     {
         SqliteConnection.ClearAllPools();
-        try { File.Delete(_dbPath); } catch { /* best effort */ }
+        try { File.Delete(_dbPath); } catch {  }
     }
 }
 

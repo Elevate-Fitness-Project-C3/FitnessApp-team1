@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.EntityFrameworkCore;
 using TrainingService.Domain.Entities;
 using TrainingService.Domain.Enums;
@@ -23,7 +23,7 @@ namespace TrainingService.Features.TrainingProgramFeature.Handlers
 
             if (!string.IsNullOrEmpty(request.SearchTerm))
                 query = query.Where(tp => tp.Title.Contains(request.SearchTerm) || (tp.Description != null && tp.Description.Contains(request.SearchTerm)));
-            
+
             if (!string.IsNullOrEmpty(request.TargetGoal))
             {
                 if (Enum.TryParse<FitnessGoal>(request.TargetGoal,true, out var goal))
@@ -43,7 +43,7 @@ namespace TrainingService.Features.TrainingProgramFeature.Handlers
             var total = await query.CountAsync(ct);
 
             var totalCount = await query.CountAsync(ct);
-      
+
 
             var programDtos = await query
                 .OrderBy(pt=>pt.Title)

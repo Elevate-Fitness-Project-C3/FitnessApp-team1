@@ -1,4 +1,3 @@
-
 using Microsoft.EntityFrameworkCore;
 using TrainingService.Extensions;
 using TrainingService.Features.TrainingPrograms;

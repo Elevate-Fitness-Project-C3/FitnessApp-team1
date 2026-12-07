@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using IdentityService.Identity.User_Registration.Commands;
 using IdentityService.Identity.User_Registration.ViewModels;
 
@@ -21,7 +21,7 @@ namespace IdentityService.Identity.User_Registration.EndPoint
                 {
                     return Results.BadRequest("User registration failed. Please check the provided information.");
                 }
-                return Results.Ok("User registered successfully."); 
+                return Results.Ok("User registered successfully.");
             }).WithTags("Account").RequireRateLimiting("fixed").AllowAnonymous();
         }
     }

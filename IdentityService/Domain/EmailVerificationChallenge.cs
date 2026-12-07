@@ -1,9 +1,9 @@
 namespace IdentityService.Domain;
 
-/// <summary>One verification attempt-set for a user. The raw code is never stored, only its HMAC.</summary>
+
 public sealed class EmailVerificationChallenge
 {
-    private EmailVerificationChallenge() { } // EF Core
+    private EmailVerificationChallenge() { }
 
     public Guid Id { get; private set; }
     public Guid UserId { get; private set; }

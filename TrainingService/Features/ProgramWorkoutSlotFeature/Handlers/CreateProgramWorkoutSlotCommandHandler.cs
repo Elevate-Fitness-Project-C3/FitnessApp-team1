@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using TrainingService.Domain.Entities;
 using TrainingService.Domain.IRepositories;
 using TrainingService.Features.ProgramWorkoutSlotFeature.Commands;
@@ -17,7 +17,7 @@ namespace TrainingService.Features.ProgramWorkoutSlotFeature.Handlers
         {
             if(request.DayNumber < 1 || request.DayNumber > 7)
                 return RequestResponse<Guid>.Fail("Day of week must be between 1 and 7.", 400);
-           
+
             var programWorkoutSlot = new ProgramWorkoutSlot
             {
                 ProgramId = request.ProgramId,
@@ -29,6 +29,6 @@ namespace TrainingService.Features.ProgramWorkoutSlotFeature.Handlers
             await _programWorkoutSlotRepo.SaveChangesAsync(cancellationToken);
             return RequestResponse<Guid>.Created(programWorkoutSlot.Id, "Program workout slot created successfully.");
         }
-    
+
     }
 }

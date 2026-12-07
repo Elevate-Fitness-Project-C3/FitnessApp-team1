@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using TrainingService.Domain.Entities;
 using TrainingService.Domain.IRepositories;
 using TrainingService.Features.Common.Exercises.IsExerciseExists.Queries;
@@ -46,7 +46,7 @@ namespace TrainingService.Features.WorkoutExercises.CreateWorkoutExercise.Handle
             var duplicateOrderResult = await _mediator.Send(new IsWorkoutExerciseOrderDuplicateQuery(
                     request.OrderIndex,
                     request.WorkoutId,
-                    null               
+                    null
                 ), cancellationToken);
 
             if (!duplicateOrderResult.Success)
@@ -72,7 +72,7 @@ namespace TrainingService.Features.WorkoutExercises.CreateWorkoutExercise.Handle
 
             return RequestResponse<Unit>.Created(Unit.Value, "Exercise added to workout successfully.");
         }
-    
+
 
     }
 }

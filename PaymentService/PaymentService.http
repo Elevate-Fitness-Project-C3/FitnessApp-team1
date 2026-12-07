@@ -1,6 +1,4 @@
-@PaymentService_HostAddress = http://localhost:5055
+@PaymentService_HostAddress = http:
 
 GET {{PaymentService_HostAddress}}/weatherforecast/
 Accept: application/json
-
-###

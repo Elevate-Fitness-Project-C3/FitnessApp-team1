@@ -127,7 +127,7 @@ builder.Services.Configure<AuthenticationOptions>(options =>
     options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
 });
 
-// Safety net: even if a cookie-scheme endpoint is hit, never redirect to /Account/Login.
+
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.Events.OnRedirectToLogin = context =>

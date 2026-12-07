@@ -10,7 +10,7 @@ public class CurrentUserService : ICurrentUserService
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly IHostEnvironment _environment;
 
-    // Fallback Dev User ID for unauthenticated local development testing only
+
     private static readonly Guid FallbackDevUserId = Guid.Parse("11111111-1111-1111-1111-111111111111");
 
     public CurrentUserService(IHttpContextAccessor httpContextAccessor, IHostEnvironment environment)
@@ -51,7 +51,7 @@ public class CurrentUserService : ICurrentUserService
                 return FallbackDevUserId;
             }
 
-            // Outside development: strictly require authenticated JWT claims
+
             var authenticatedUser = httpContext?.User;
             if (authenticatedUser?.Identity?.IsAuthenticated == true)
             {

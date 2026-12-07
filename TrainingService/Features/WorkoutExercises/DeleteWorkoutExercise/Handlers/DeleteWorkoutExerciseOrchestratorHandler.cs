@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using TrainingService.Domain.Entities;
 using TrainingService.Domain.IRepositories;
 using TrainingService.Features.Common.WorkoutExercises.IsWorkoutExerciseExists.Queries;
@@ -54,6 +54,6 @@ namespace TrainingService.Features.WorkoutExercises.DeleteWorkoutExercise.Handle
 
             return RequestResponse<Unit>.Ok(Unit.Value, "Workout exercise deleted successfully.");
         }
-    
+
     }
 }

@@ -18,7 +18,6 @@ public sealed class EmailVerificationService(
 {
     private readonly VerificationOptions _opt = options.Value;
 
-    // ---------- Issue / Resend ----------
 
     public async Task IssueAsync(Guid userId, string email, CancellationToken ct = default)
     {
@@ -30,17 +29,17 @@ public sealed class EmailVerificationService(
     public async Task ResendAsync(string email, CancellationToken ct = default)
     {
         var user = await users.GetByEmailAsync(Normalize(email), ct);
-        if (user is null || user.EmailConfirmed) return; // silent: no user enumeration
+        if (user is null || user.EmailConfirmed) return;
 
         var latest = await GetLatestAsync(user.UserId, ct);
         if (latest is not null &&
             UtcNow() < latest.CreatedAt.AddSeconds(_opt.ResendCooldownSeconds))
-            return; // cooldown: silent, same response as success
+            return;
 
         await IssueAsync(user.UserId, user.Email, ct);
     }
 
-    /// <summary>Invalidates older unused challenges and creates a new one, in one transaction.</summary>
+
     private async Task<string?> CreateChallengeAsync(Guid userId, CancellationToken ct)
     {
         var now = UtcNow();
@@ -63,7 +62,7 @@ public sealed class EmailVerificationService(
         }
         catch (DbUpdateException ex)
         {
-            // Filtered unique index: a parallel issue for the same user won the race.
+
             logger.LogWarning(ex, "Concurrent verification issue for user {UserId}", userId);
             return null;
         }
@@ -82,12 +81,11 @@ public sealed class EmailVerificationService(
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            // Registration must not fail because SMTP is down; the user can resend. Never log the code.
+
             logger.LogError(ex, "Failed to send verification email for user {UserId}", userId);
         }
     }
 
-    // ---------- Verify ----------
 
     public async Task<VerifyResult> VerifyAsync(string email, string code, CancellationToken ct = default)
     {
@@ -114,7 +112,7 @@ public sealed class EmailVerificationService(
     {
         var max = _opt.MaxAttempts;
 
-        // Atomic increment; never goes past max and never touches consumed/invalidated rows.
+
         await db.Challenges
             .Where(c => c.Id == challengeId && c.ConsumedAt == null && c.InvalidatedAt == null && c.AttemptCount < max)
             .ExecuteUpdateAsync(s => s.SetProperty(c => c.AttemptCount, c => c.AttemptCount + 1), ct);
@@ -131,7 +129,7 @@ public sealed class EmailVerificationService(
 
         await using var tx = await db.Database.BeginTransactionAsync(ct);
 
-        // Conditional update = the "only once" guarantee. Of two parallel requests, only one gets rows == 1.
+
         var rows = await db.Challenges
             .Where(c => c.Id == challengeId && c.ConsumedAt == null && c.InvalidatedAt == null
                         && c.AttemptCount < max && c.ExpiresAt > now)
@@ -150,7 +148,6 @@ public sealed class EmailVerificationService(
         return VerifyResult.Success;
     }
 
-    // ---------- Helpers ----------
 
     private VerificationError? Classify(EmailVerificationChallenge c, DateTime now)
     {
@@ -173,7 +170,7 @@ public sealed class EmailVerificationService(
     private bool IsWellFormed(string? code) =>
         code is not null && code.Length == _opt.CodeLength && code.All(char.IsAsciiDigit);
 
-    /// <summary>HMAC bound to the challenge id, so a hash can't be replayed against another challenge.</summary>
+
     private byte[] Hash(Guid challengeId, string code) =>
         HMACSHA256.HashData(Encoding.UTF8.GetBytes(_opt.HmacKey), Encoding.UTF8.GetBytes($"{challengeId:N}:{code}"));
 

@@ -1,6 +1,4 @@
-@TrainingService_HostAddress = http://localhost:5007
+@TrainingService_HostAddress = http:
 
 GET {{TrainingService_HostAddress}}/weatherforecast/
 Accept: application/json
-
-###

@@ -11,10 +11,8 @@ public sealed record DevTokenRequest(Guid? UserId, string? Role);
 
 public static class DevTokenEndpoints
 {
-    /// <summary>
-    /// TODO: remove this endpoint when ID-03 (login) exists.
-    /// It only exists so other services can be exercised locally before login is implemented.
-    /// </summary>
+
+
     public static IEndpointRouteBuilder MapDevTokenEndpoint(this IEndpointRouteBuilder app)
     {
         app.MapPost("/api/dev/token", (DevTokenRequest req, IOptions<JwtOptions> options) =>

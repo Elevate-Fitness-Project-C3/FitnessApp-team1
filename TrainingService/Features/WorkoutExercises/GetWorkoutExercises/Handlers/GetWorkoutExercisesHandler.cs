@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.EntityFrameworkCore;
 using TrainingService.Domain.Entities;
 using TrainingService.Domain.IRepositories;
@@ -27,7 +27,7 @@ namespace TrainingService.Features.WorkoutExercises.GetWorkoutExercises.Handlers
                       .OrderBy(we => we.OrderIndex)
                       .Select(we => new WorkoutExerciseDto(
                           we.ExerciseId,
-                          we.Exercise.Name, 
+                          we.Exercise.Name,
                           we.OrderIndex,
                           we.TargetSets,
                           we.TargetReps,

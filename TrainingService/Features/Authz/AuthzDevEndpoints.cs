@@ -10,11 +10,7 @@ namespace TrainingService.Features.Authz;
 public sealed record CreateExerciseRequest(string? Name);
 public sealed record UpdateSessionRequest(SessionStatus Status, DateTime? CompletedAt);
 
-/// <summary>
-/// Development/test-only endpoints added for ID-06 authorization coverage.
-/// They are not product feature endpoints; real catalog/session endpoints must apply
-/// the same policies and the OwnedQueries.ForCurrentUser filter.
-/// </summary>
+
 public static class AuthzDevEndpoints
 {
     public static IEndpointRouteBuilder MapAuthzDevEndpoints(this IEndpointRouteBuilder app)
@@ -25,7 +21,7 @@ public static class AuthzDevEndpoints
         app.MapGet("/api/authz/user-ping", (ICurrentUser current) =>
             Results.Ok(new { userId = current.UserId, isAdmin = current.IsAdmin }));
 
-        // Reads inherit only the fallback authenticated-user policy.
+
         var catalogReads = app.MapGroup("/api/dev/catalog");
         catalogReads.MapGet("/exercises", async (TrainingDbContext db, CancellationToken ct) =>
             Results.Ok(await db.Exercises.AsNoTracking().ToListAsync(ct)));

@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using TrainingService.Features.ProgramWorkoutSlotFeature.Orchestrator;
 using TrainingService.Features.Shared;
 
@@ -16,7 +16,7 @@ namespace TrainingService.Features.ProgramWorkoutSlotFeature.Endpoints
             })
             .WithName("CreateProgramWorkoutSlot")
             .WithTags("Program Workout Slots");
-            //.RequireAuthorization("AdminPolicy"); 
+
         }
     }
 }

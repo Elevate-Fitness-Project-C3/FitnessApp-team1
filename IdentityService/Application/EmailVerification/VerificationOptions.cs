@@ -6,7 +6,7 @@ public sealed class VerificationOptions
 {
     public const string SectionName = "Verification";
 
-    /// <summary>Secret. Comes from env var / user-secrets, never from a committed file.</summary>
+
     [Required, MinLength(32)]
     public string HmacKey { get; set; } = "";
 

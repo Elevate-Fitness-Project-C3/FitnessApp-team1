@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using TrainingService.Features.Shared;
 using TrainingService.Features.WorkoutExercises.UpdateWorkoutExercise.Orchestrator;
@@ -30,6 +30,6 @@ namespace TrainingService.Features.WorkoutExercises.UpdateWorkoutExercise.Contro
                 .WithTags("Workouts")
                 .WithName("UpdateWorkoutExercise");
         }
-    
+
     }
 }

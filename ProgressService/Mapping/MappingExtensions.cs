@@ -9,10 +9,8 @@ namespace ProgressService.Mapping;
 
 public static class MappingExtensions
 {
-    // ═══════════════════════════════════════════════════════
-    //  WorkoutHistory MAPPINGS
-    // ═══════════════════════════════════════════════════════
-    //1.WorkoutHistoryItemDto Mapping
+
+
     public static WorkoutHistoryItemDto ToDto(this CompletedWorkoutRecord entity) => new()
     {
         Id = entity.Id,
@@ -21,7 +19,7 @@ public static class MappingExtensions
         ProgramWorkoutSlotId = entity.ProgramWorkoutSlotId,
         CompletedAtUtc = entity.CompletedAtUtc
     };
-    //2.WorkoutHistoryItemViewModel Mapping : 
+
     public static WorkoutHistoryItemViewModel ToViewModel(this WorkoutHistoryItemDto dto) => new()
     {
         Id = dto.Id,
@@ -31,19 +29,14 @@ public static class MappingExtensions
         CompletedAtUtc = dto.CompletedAtUtc
     };
 
-    // ═══════════════════════════════════════════════════════
-    //  ProgressSummary MAPPINGS
-    // ═══════════════════════════════════════════════════════
-    //ProgressSummaryDto Mapping :
+
     public static ProgressSummaryViewModel ToViewModel(this ProgressSummaryDto dto) => new()
     {
         TotalCompletedWorkouts = dto.TotalCompletedWorkouts,
         LastWorkoutAtUtc = dto.LastWorkoutAtUtc
     };
 
-    // ═══════════════════════════════════════════════════════
-    //  Pagination Mapping MAPPINGS
-    // ═══════════════════════════════════════════════════════
+
     public static PaginatedResult<WorkoutHistoryItemViewModel> ToViewModel(
     this PaginatedResult<WorkoutHistoryItemDto> page)
     => PaginatedResult<WorkoutHistoryItemViewModel>.Create(

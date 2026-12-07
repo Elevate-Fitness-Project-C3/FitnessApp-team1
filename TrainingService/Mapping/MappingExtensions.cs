@@ -1,4 +1,4 @@
-﻿using System.Reflection;
+using System.Reflection;
 using TrainingService.Domain.Entities;
 using TrainingService.DTOs;
 using TrainingService.Features.Shared;
@@ -8,9 +8,6 @@ namespace TrainingService.Mapping
 {
     public static class MappingExtensions
     {
-        //========================
-        // TrainingProgram
-        //========================
 
 
         public static BrowseTrainingProgramsViewModel ToViewModels(

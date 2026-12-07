@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.EntityFrameworkCore;
 using TrainingService.Domain.Entities;
 using TrainingService.Domain.Enums;
@@ -17,7 +17,7 @@ namespace TrainingService.Features.Common.Workouts.IsWorkoutInPublishedTrainingP
             _programSlotRepo = programSlotRepo;
         }
 
-        
+
         public async Task<RequestResponse<bool>> Handle(IsWorkoutUsedInPublishedProgramQuery request, CancellationToken cancellationToken)
         {
             var isUsed = await _programSlotRepo.GetAll()

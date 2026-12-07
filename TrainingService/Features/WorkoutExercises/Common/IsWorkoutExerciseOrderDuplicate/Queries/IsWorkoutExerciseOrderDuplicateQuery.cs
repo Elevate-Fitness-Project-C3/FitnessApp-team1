@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using TrainingService.Features.Shared;
 
 namespace TrainingService.Features.WorkoutExercises.Common.IsWorkoutExerciseOrderDuplicate.Queries

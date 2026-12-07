@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Query;
 using System.Linq.Expressions;
@@ -55,7 +55,7 @@ namespace TrainingService.Infrastructure.DataAccess
 
         public void SaveInclude(T entity, params string[] includedProperties)
         {
-            // 1. Check if the entity is already being tracked in m emory
+
             var localEntity = _context.Set<T>().Local.FirstOrDefault(e => e.Id == entity.Id);
             EntityEntry entry;
 
@@ -69,7 +69,7 @@ namespace TrainingService.Infrastructure.DataAccess
                 entry.CurrentValues.SetValues(entity);
             }
 
-            // 3. Loop through all properties of the entity
+
             foreach (var property in entry.Properties)
             {
                 if (property.Metadata.IsPrimaryKey())

@@ -5,6 +5,7 @@
   <Project Path="BuildingBlocks/FitnessApp.Auth/FitnessApp.Auth.csproj" />
   <Project Path="FitnessApp.Auth.Tests/FitnessApp.Auth.Tests.csproj" />
   <Project Path="Fitness_Profile_Service/FitnessProfileService.csproj" />
+  <Project Path="FitnessProfileService.Tests/FitnessProfileService.Tests.csproj" />
   <Project Path="IdentityService/IdentityService.csproj" />
   <Project Path="IdentityService.Tests/IdentityService.Tests.csproj" />
   <Project Path="NutritionService/NutritionService.csproj" />

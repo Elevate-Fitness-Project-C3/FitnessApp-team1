@@ -78,7 +78,7 @@ public class ChangePasswordEndpointTests : IClassFixture<IdentityApiFactory>
             new { email = _factory.User.Email, password = NewPassword });
         Assert.Equal(HttpStatusCode.OK, login.StatusCode);
 
-        // Restore the seeded password so this shared fixture stays deterministic.
+
         var restore = await PostAsync(_factory.AccessToken, NewPassword, CurrentPassword);
         Assert.Equal(HttpStatusCode.OK, restore.StatusCode);
     }

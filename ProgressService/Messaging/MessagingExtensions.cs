@@ -1,4 +1,4 @@
-﻿using MassTransit;
+using MassTransit;
 
 namespace ProgressService.Messaging
 {
@@ -19,7 +19,7 @@ namespace ProgressService.Messaging
                             h.Password(configuration["RabbitMq:Password"] ?? "guest");
                         });
 
-                    // Configure the receive endpoints for the consumers :
+
                     cfg.ConfigureReceiveEndpoints(context);
                 });
             });

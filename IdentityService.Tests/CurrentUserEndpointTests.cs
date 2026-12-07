@@ -19,10 +19,7 @@ using Xunit;
 
 namespace IdentityService.Tests;
 
-/// <summary>
-/// Boots the real IdentityService pipeline with an in-memory SQLite database so
-/// /api/Account/me can be exercised without SQL Server/Docker.
-/// </summary>
+
 public sealed class IdentityApiFactory : WebApplicationFactory<Program>
 {
     public const string SigningKey = "integration-test-signing-key-1234567890abcdef";
@@ -76,7 +73,7 @@ public sealed class IdentityApiFactory : WebApplicationFactory<Program>
             services.RemoveAll<AppDbContext>();
             services.AddDbContext<AppDbContext>(options => options.UseSqlite(_connection));
 
-            // All DbContexts must use the same EF provider in one service provider.
+
             services.RemoveAll<DbContextOptions<EmailVerificationDbContext>>();
             services.RemoveAll<IDbContextOptionsConfiguration<EmailVerificationDbContext>>();
             services.RemoveAll<EmailVerificationDbContext>();
@@ -171,6 +168,20 @@ public class CurrentUserEndpointTests : IClassFixture<IdentityApiFactory>
     }
 
     [Fact]
+    public void Login_token_uses_short_claim_names_expected_by_shared_auth()
+    {
+        using var doc = ReadPayload(_factory.AccessToken);
+        var payload = doc.RootElement;
+
+        Assert.Equal(_factory.User.Id, payload.GetProperty("sub").GetString());
+        Assert.Equal(_factory.User.Id, payload.GetProperty("nameid").GetString());
+        Assert.Equal(_factory.User.Email, payload.GetProperty("email").GetString());
+        Assert.Equal(Roles.User, payload.GetProperty("role").GetString());
+        Assert.False(payload.TryGetProperty(
+            "http://schemas.microsoft.com/ws/2008/06/identity/claims/role", out _));
+    }
+
+    [Fact]
     public async Task Login_token_sub_claim_matches_current_user_id()
     {
         var sub = ReadSubClaim(_factory.AccessToken);
@@ -200,10 +211,15 @@ public class CurrentUserEndpointTests : IClassFixture<IdentityApiFactory>
 
     private static string? ReadSubClaim(string token)
     {
+        using var doc = ReadPayload(token);
+        return doc.RootElement.GetProperty("sub").GetString();
+    }
+
+    private static JsonDocument ReadPayload(string token)
+    {
         var payload = token.Split('.')[1].Replace('-', '+').Replace('_', '/');
         payload = payload.PadRight(payload.Length + (4 - payload.Length % 4) % 4, '=');
 
-        using var doc = JsonDocument.Parse(Convert.FromBase64String(payload));
-        return doc.RootElement.GetProperty("sub").GetString();
+        return JsonDocument.Parse(Convert.FromBase64String(payload));
     }
 }

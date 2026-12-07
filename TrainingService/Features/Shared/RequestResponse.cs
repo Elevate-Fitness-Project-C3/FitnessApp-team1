@@ -1,10 +1,7 @@
-
-
 namespace TrainingService.Features.Shared;
 
 public class RequestResponse<T>
 {
-
 
 
     public bool Success { get; set; }

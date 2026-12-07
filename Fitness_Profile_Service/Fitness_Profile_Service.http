@@ -1,6 +1,4 @@
-@Fitness_Profile_Service_HostAddress = http://localhost:5069
+@Fitness_Profile_Service_HostAddress = http:
 
 GET {{Fitness_Profile_Service_HostAddress}}/weatherforecast/
 Accept: application/json
-
-###

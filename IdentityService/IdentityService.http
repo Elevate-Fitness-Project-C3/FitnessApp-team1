@@ -1,6 +1,4 @@
-@IdentityService_HostAddress = http://localhost:5190
+@IdentityService_HostAddress = http:
 
 GET {{IdentityService_HostAddress}}/weatherforecast/
 Accept: application/json
-
-###
