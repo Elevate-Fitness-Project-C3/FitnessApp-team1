@@ -1,4 +1,4 @@
-using MediatR;
+﻿using MediatR;
 using TrainingService.Domain.Entities;
 using TrainingService.Domain.Enums;
 using TrainingService.Domain.IRepositories;
@@ -29,7 +29,7 @@ namespace TrainingService.Features.TrainingPrograms.PublishTrainingProgram.Handl
             var structureResult = await _mediator.Send(new GetProgramStructureQuery(request.ProgramId), cancellationToken);
 
             if (!structureResult.Success)
-                return RequestResponse<Unit>.Fail(structureResult.Message, structureResult.StatusCode);
+                return RequestResponse<Unit>.Fail(structureResult.Message, structureResult.StatusCode);  
 
             var program = structureResult.Data!;
 

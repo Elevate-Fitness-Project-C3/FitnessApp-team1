@@ -1,4 +1,4 @@
-using MediatR;
+﻿using MediatR;
 using TrainingService.Domain.Entities;
 using TrainingService.Domain.IRepositories;
 using TrainingService.Features.Common.Workouts.IsWorkoutExists.Queries;
@@ -16,7 +16,7 @@ public class DeleteWorkoutHandler : IRequestHandler<DeleteWorkoutOrchestrator, R
 
     public DeleteWorkoutHandler(
         IGenericRepository<WorkoutTemplate> workoutRepo,
-        IUnitOfWork unitOfWork,
+        IUnitOfWork unitOfWork, 
         IMediator mediator)
     {
         _workoutRepo = workoutRepo;

@@ -1,3 +1,5 @@
+﻿
+
 namespace IdentityService.Infrastructure.Persistence.Contexts
 {
     public class AppDbContext : IdentityDbContext<AppUser>

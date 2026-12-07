@@ -1,4 +1,4 @@
-using MassTransit;
+﻿using MassTransit;
 using ProgressService.Features.completedworkoutRecordFeature.Consumers;
 
 namespace ProgressService.Messaging
@@ -12,7 +12,7 @@ namespace ProgressService.Messaging
             {
                 e.UseMessageRetry(r =>
                 {
-                    r.Ignore<ArgumentException>();
+                    r.Ignore<ArgumentException>(); 
                     r.Interval(3, TimeSpan.FromSeconds(1));
                 });
                 e.ConfigureConsumer<WorkoutCompletedConsumer>(context);

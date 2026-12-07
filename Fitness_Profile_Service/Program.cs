@@ -5,10 +5,9 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddOpenApi(options =>
-    options.AddDocumentTransformer<BearerSecuritySchemeTransformer>());
+builder.Services.AddOpenApi();
 builder.Services.ConfigureHttpJsonOptions(options =>
-    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 builder.Services.AddFitnessProfileServices(builder.Configuration);
 
@@ -18,18 +17,13 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi().AllowAnonymous();
 
-    app.UseSwaggerUI(options =>
-    {
-        options.SwaggerEndpoint("/openapi/v1.json", "Fitness Profile API v1");
-    });
-
-
+    // Dev only: apply migrations so a fresh local SQL container gets the schema.
     using var scope = app.Services.CreateScope();
     scope.ServiceProvider.GetRequiredService<FitnessProfileDbContext>().Database.Migrate();
 }
 
-
-if (!app.Environment.IsDevelopment() && !app.Environment.IsEnvironment("Testing"))
+// Keep local HTTP/Swagger/dev-token flows working, matching the other services.
+if (!app.Environment.IsDevelopment())
     app.UseHttpsRedirection();
 
 app.UseAuthentication();

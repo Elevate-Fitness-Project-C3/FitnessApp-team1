@@ -25,8 +25,8 @@ namespace TrainingService.Features.TrainingPrograms.Common.IsProgramInPublishedS
                 return RequestResponse<bool>.Fail("Program not found.", 404);
 
             if (programStatus.Value != ProgramStatus.Published)
-                return RequestResponse<bool>.Fail(
-                    $"Cannot archive a program with status '{programStatus.Value}'. Only Published programs can be archived.",409);
+                return RequestResponse<bool>
+                    .Fail($"Cannot archive a program with status '{programStatus.Value}'. Only Published programs can be archived.",409);
 
             return RequestResponse<bool>.Ok(true, "Program is in Published status.");
         }

@@ -1,4 +1,4 @@
-namespace FitnessProfileService.Domain;
+﻿namespace FitnessProfileService.Domain;
 
 public static class ProfileRules
 {
@@ -16,7 +16,7 @@ public static class ProfileRules
     public const byte MinAvailableDaysPerWeek = 1;
     public const byte MaxAvailableDaysPerWeek = 7;
 
-
+    // Kept for compatibility with the original skeleton spelling.
     public const int MacDecimals = MaxDecimals;
     public const decimal MinweightKg = MinWeightKg;
     public const decimal MaxweightKg = MaxWeightKg;

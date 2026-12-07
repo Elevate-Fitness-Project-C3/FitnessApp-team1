@@ -1,4 +1,4 @@
-using MediatR;
+﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using TrainingService.Features.Shared;
 using TrainingService.Features.WorkoutExercises.GetWorkoutExercises.Controllers.ViewModels;
@@ -23,6 +23,7 @@ public static class GetWorkoutExercisesEndpoint
                 result.Data.WorkoutId,
                 result.Data.WorkoutTitle,
                 result.Data.Exercises.Select(e => new WorkoutExerciseItemVM(
+                    e.WorkoutExerciseId,
                     e.ExerciseId,
                     e.ExerciseName,
                     e.OrderIndex,

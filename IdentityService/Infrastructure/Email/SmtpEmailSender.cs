@@ -7,16 +7,21 @@ using MimeKit;
 
 namespace IdentityService.Infrastructure.Email;
 
-public sealed class SmtpEmailSender(IOptions<EmailOptions> email) : IEmailSender
+public sealed class SmtpEmailSender(IOptions<EmailOptions> email, IOptions<VerificationOptions> verification) : IEmailSender
 {
     public async Task SendVerificationCodeAsync(string toEmail, string code, string body, CancellationToken ct = default)
+    {
+        await SendAsync(toEmail, "Your verification code", body, ct);
+    }
+
+    public async Task SendAsync(string toEmail, string subject, string body, CancellationToken ct = default)
     {
         var o = email.Value;
 
         var message = new MimeMessage();
         message.From.Add(MailboxAddress.Parse(o.From));
         message.To.Add(MailboxAddress.Parse(toEmail));
-        message.Subject = "Your verification code";
+        message.Subject = subject;
         message.Body = new TextPart("plain")
         {
             Text = body

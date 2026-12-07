@@ -20,7 +20,6 @@ public sealed record ProfileResponse(
     bool IsOnboardingCompleted,
     BodyMeasurementResponse? LatestMeasurement)
 {
-
     public FitnessGoal PrimaryFitnessGoal => FitnessGoal;
 }
 

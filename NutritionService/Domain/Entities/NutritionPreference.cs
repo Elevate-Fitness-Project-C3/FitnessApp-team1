@@ -10,7 +10,7 @@ public class NutritionPreference
     public DateTime CreatedAtUtc { get; private set; }
     public DateTime UpdatedAtUtc { get; private set; }
 
-
+    // EF Core parameterless constructor
     private NutritionPreference() { }
 
     public NutritionPreference(Guid id, Guid userId, NutritionGoal goal, DateTime utcNow)

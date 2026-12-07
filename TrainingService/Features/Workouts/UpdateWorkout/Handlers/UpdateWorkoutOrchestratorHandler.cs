@@ -1,4 +1,4 @@
-using MediatR;
+﻿using MediatR;
 using TrainingService.Domain.Entities;
 using TrainingService.Domain.IRepositories;
 using TrainingService.Features.Common.Workouts.IsWorkoutExists.Queries;

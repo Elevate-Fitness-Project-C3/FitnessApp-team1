@@ -1,4 +1,4 @@
-using MassTransit;
+﻿using MassTransit;
 
 namespace ProgressService.Messaging
 {
@@ -19,7 +19,14 @@ namespace ProgressService.Messaging
                             h.Password(configuration["RabbitMq:Password"] ?? "guest");
                         });
 
+                    // Global retry for every receive endpoint
+                    cfg.UseMessageRetry(r =>
+                    {
+                        r.Intervals(500, 1000, 2000);
+                        r.Ignore<ArgumentException>(); // invalid events go straight to _error
+                    });
 
+                    // Configure the receive endpoints for the consumers :
                     cfg.ConfigureReceiveEndpoints(context);
                 });
             });

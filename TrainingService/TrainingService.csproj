@@ -1,3 +1,4 @@
+
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
@@ -9,15 +10,19 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Features\TrainingPrograms\ProgramRecommendations\Rules\**" />
     <Compile Remove="Features\WorkoutExercises\CreateWorkoutExercise\Dtos\**" />
     <Compile Remove="Features\Workouts\CreateWorkout\Dtos\**" />
     <Compile Remove="Features\Workouts\CreateWorkout\Queries\**" />
+    <Content Remove="Features\TrainingPrograms\ProgramRecommendations\Rules\**" />
     <Content Remove="Features\WorkoutExercises\CreateWorkoutExercise\Dtos\**" />
     <Content Remove="Features\Workouts\CreateWorkout\Dtos\**" />
     <Content Remove="Features\Workouts\CreateWorkout\Queries\**" />
+    <EmbeddedResource Remove="Features\TrainingPrograms\ProgramRecommendations\Rules\**" />
     <EmbeddedResource Remove="Features\WorkoutExercises\CreateWorkoutExercise\Dtos\**" />
     <EmbeddedResource Remove="Features\Workouts\CreateWorkout\Dtos\**" />
     <EmbeddedResource Remove="Features\Workouts\CreateWorkout\Queries\**" />
+    <None Remove="Features\TrainingPrograms\ProgramRecommendations\Rules\**" />
     <None Remove="Features\WorkoutExercises\CreateWorkoutExercise\Dtos\**" />
     <None Remove="Features\Workouts\CreateWorkout\Dtos\**" />
     <None Remove="Features\Workouts\CreateWorkout\Queries\**" />
@@ -26,6 +31,9 @@
   <ItemGroup>
     <PackageReference Include="FluentValidation" Version="12.2.0" />
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
+    <PackageReference Include="MassTransit" Version="9.2.3" />
+    <PackageReference Include="MassTransit.EntityFrameworkCore" Version="9.2.3" />
+    <PackageReference Include="MassTransit.RabbitMQ" Version="9.2.3" />
     <PackageReference Include="MediatR" Version="10.0.1" />
     <PackageReference Include="MediatR.Extensions.Microsoft.DependencyInjection" Version="10.0.1" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.11" />
@@ -44,6 +52,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Features\SetTrainingRefrence\Command\" />
+    <Folder Include="Features\SetTrainingRefrence\Orchestrator\" />
+    <Folder Include="Features\TrainingPrograms\SelectTrainingProgram\Commands\" />
     <Folder Include="Features\WorkoutExercises\CreateWorkoutExercise\Commands\" />
     <Folder Include="Features\WorkoutExercises\DeleteWorkoutExercise\Commands\" />
     <Folder Include="Features\WorkoutExercises\UpdateWorkoutExercise\Commands\" />

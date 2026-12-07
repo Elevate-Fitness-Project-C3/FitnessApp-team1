@@ -1,4 +1,4 @@
-using IdentityService.Application.EmailVerification;
+﻿using IdentityService.Application.EmailVerification;
 
 namespace IdentityService.Identity.User_Registration.Commands
 {
@@ -44,14 +44,14 @@ namespace IdentityService.Identity.User_Registration.Commands
                     }
                     else
                     {
-
+                        
                        await _userManger.DeleteAsync(user);
                        return false;
-
+                        
                     }
-
+                    
                 }
-
+                
             }
             return false;
         }

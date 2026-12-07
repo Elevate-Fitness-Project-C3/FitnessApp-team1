@@ -1,4 +1,4 @@
-using MediatR;
+﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using TrainingService.Features.Shared;
 using TrainingService.Features.Workouts.DeleteWorkout.Orchestrator;
@@ -17,6 +17,6 @@ namespace TrainingService.Features.Workouts.DeleteWorkout.Controllers
             })
             .WithTags("Workouts")
             .WithName("DeleteWorkout");
-        }
+        } 
     }
 }

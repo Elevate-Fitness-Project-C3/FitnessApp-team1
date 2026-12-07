@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ProgressService.Domain.Entities;
 namespace ProgressService.Infrastrucure.Persistence.Configurations
@@ -14,9 +14,9 @@ namespace ProgressService.Infrastrucure.Persistence.Configurations
             builder.ToTable("CompletedWorkoutRecords");
             builder.HasKey(x=> x.Id);
 
-
+            //PG-01 : 
             builder.HasIndex(x => x.WorkoutSessionId).IsUnique();
-
+            //PG-02 : 
             builder.HasIndex(x => new { x.UserId, x.CompletedAtUtc, x.Id })
                    .IsDescending(false, true, true);
         }
@@ -26,7 +26,7 @@ namespace ProgressService.Infrastrucure.Persistence.Configurations
             "CK_UserStatistics_NonNegative",
             "[TotalCompletedWorkouts] >= 0 AND [CurrentStreak] >= 0 AND [LongestStreak] >= 0"));
 
-            builder.HasKey(x => x.UserId);
+            builder.HasKey(x => x.UserId);                  
             builder.Property(x => x.UserId).ValueGeneratedNever();
         }
 
@@ -47,13 +47,13 @@ namespace ProgressService.Infrastrucure.Persistence.Configurations
             builder.ToTable("UserAchievements");
             builder.HasKey(x => x.Id);
 
-
+            // Progress: Achievement (1) ← UserAchievement (N)
             builder.HasOne(x => x.Achievement)
              .WithMany(a => a.UserAchievements)
              .HasForeignKey(x => x.AchievementId)
-             .OnDelete(DeleteBehavior.Restrict);
+             .OnDelete(DeleteBehavior.Restrict);     
 
-
+            // PG-04:
             builder.HasIndex(x => new { x.UserId, x.AchievementId }).IsUnique();
         }
 

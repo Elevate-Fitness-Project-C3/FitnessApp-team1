@@ -1,7 +1,12 @@
 using System.Text.Json;
 using FitnessApp.Auth;
-using FitnessProfileService.Application;
 using FitnessProfileService.Domain.Enums;
+using FitnessProfileService.Application;
+using FitnessProfileService.Application.Commands;
+using FitnessProfileService.Application.DTOs;
+using FitnessProfileService.Application.Queries;
+using FluentValidation;
+using MediatR;
 
 namespace FitnessProfileService.Api;
 
@@ -9,39 +14,71 @@ public static class ProfileEndpoints
 {
     public static IEndpointRouteBuilder MapProfileEndpoints(this IEndpointRouteBuilder app)
     {
+        var fitnessProfile = app.MapGroup("/api/fitnessprofile")
+            .RequireAuthorization();
+
+        fitnessProfile.MapPut("/trainingpreferences", async (
+            UpdateTrainingPreferencesRequest request,
+            ISender sender,
+            IValidator<UpdateTrainingPreferencesCommand> validator,
+            CancellationToken cancellationToken) =>
+        {
+            var command = new UpdateTrainingPreferencesCommand(request);
+            var validation = await validator.ValidateAsync(command, cancellationToken);
+            if (!validation.IsValid)
+            {
+                var errors = validation.Errors
+                    .GroupBy(error => error.PropertyName)
+                    .ToDictionary(
+                        group => group.Key,
+                        group => group.Select(error => error.ErrorMessage).ToArray());
+
+                return Results.ValidationProblem(errors);
+            }
+
+            var response = await sender.Send(command, cancellationToken);
+            return response is null
+                ? Results.NotFound()
+                : Results.Ok(response);
+        });
+
+        fitnessProfile.MapGet("/trainingpreferences", async (
+            ISender sender,
+            CancellationToken cancellationToken) =>
+        {
+            var response = await sender.Send(
+                new GetTrainingPreferencesQuery(),
+                cancellationToken);
+
+            return response is null
+                ? Results.NotFound()
+                : Results.Ok(response);
+        });
+
         var profile = app.MapGroup("/api/profile").RequireAuthorization();
 
         profile.MapPost("/onboarding", async (
-            HttpContext http,
+            OnboardingRequest request,
             ProfileService service,
             ICurrentUser current,
             TimeProvider clock,
             CancellationToken ct) =>
         {
-            OnboardingRequest? request;
-            try
-            {
-                request = await http.Request.ReadFromJsonAsync<OnboardingRequest>(ct);
-            }
-            catch (JsonException)
-            {
-                return InvalidBody();
-            }
-
-            if (request is null)
-                return InvalidBody();
-
             var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
-            if (!OnboardingValidator.TryParse(request, today, out var details, out var errors))
-                return Results.ValidationProblem(errors);
+            var validation = OnboardingValidator.Validate(request, today);
+            if (!validation.IsValid)
+                return Results.BadRequest(new { error = validation.Code, detail = validation.Detail });
 
-            var result = await service.OnboardAsync(current.UserId, details, ct);
+            var result = await service.OnboardAsync(current.UserId, request, ct);
             return result.Status == ProfileChangeStatus.Conflict
                 ? Results.Conflict(new { error = result.Code, detail = result.Detail })
                 : Results.Created("/api/profile/me", result.Profile);
         })
-        .Accepts<OnboardingRequest>("application/json")
         .WithName("CompleteOnboarding");
+
+        profile.MapGet("/dev-check", (ICurrentUser current) =>
+            Results.Ok(new { userId = current.UserId, isAdmin = current.IsAdmin }))
+            .WithName("ProfileDevCheck");
 
         profile.MapGet("/status", async (ProfileService service, ICurrentUser current, CancellationToken ct) =>
             Results.Ok(new
@@ -51,10 +88,6 @@ public static class ProfileEndpoints
                 onboardingCompleted = await service.IsCompletedAsync(current.UserId, ct)
             }))
             .WithName("GetProfileStatus");
-
-        profile.MapGet("/dev-check", (ICurrentUser current) =>
-            Results.Ok(new { userId = current.UserId, isAdmin = current.IsAdmin }))
-            .WithName("ProfileDevCheck");
 
         profile.MapGet(string.Empty, async (ProfileService service, ICurrentUser current, CancellationToken ct) =>
         {
@@ -170,28 +203,28 @@ public static class ProfileEndpoints
                 : Results.Ok(result);
         })
         .RequireCompletedOnboarding()
-        .WithName("GetMyProfileLegacy");
+        .WithName("GetMyProfile");
 
-        MapMeasurementRead(own.MapGet("/measurements", async (
-            ProfileService service,
-            ICurrentUser current,
-            CancellationToken ct)
-            => Results.Ok(await service.GetMeasurementsAsync(current.UserId, ct))));
+        own.MapGet("/measurements", async (ProfileService service, ICurrentUser current, CancellationToken ct)
+            => Results.Ok(await service.GetMeasurementsAsync(current.UserId, ct)))
+            .RequireCompletedOnboarding()
+            .WithName("GetMyMeasurements");
 
-        MapMeasurementCreate(own.MapPost("/measurements", async (
+        own.MapPost("/measurements", async (
             MeasurementRequest request,
             ProfileService service,
             ICurrentUser current,
             CancellationToken ct) =>
         {
-            var errors = new Dictionary<string, string[]>();
-            AddMeasurementErrors(request.HeightCm, request.WeightKg, errors);
-            if (errors.Count > 0)
-                return Results.ValidationProblem(errors);
+            var validation = OnboardingValidator.ValidateMeasurement(request.HeightCm, request.WeightKg);
+            if (!validation.IsValid)
+                return Results.BadRequest(new { error = validation.Code, detail = validation.Detail });
 
             var created = await service.AddMeasurementAsync(current.UserId, request, ct);
             return Results.Created($"/api/profile/me/measurements/{created.MeasurementId}", created);
-        }));
+        })
+        .RequireCompletedOnboarding()
+        .WithName("AddMyMeasurement");
 
         return app;
     }
@@ -201,12 +234,6 @@ public static class ProfileEndpoints
 
     private static RouteHandlerBuilder MapMeasurementCreate(RouteHandlerBuilder builder)
         => builder.RequireCompletedOnboarding();
-
-    private static IResult InvalidBody()
-        => Results.ValidationProblem(new Dictionary<string, string[]>
-        {
-            ["request"] = ["Request body must be a valid JSON object with the onboarding fields."]
-        });
 
     private static bool TryGetString(
         JsonElement? element,

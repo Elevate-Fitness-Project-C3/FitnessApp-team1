@@ -4,7 +4,11 @@ using Microsoft.Extensions.Configuration;
 
 namespace FitnessProfileService.Infrastructure.Persistence;
 
-
+/// <summary>
+/// Design-time factory used by `dotnet ef migrations ...`.
+/// It never needs a real password because migrations are generated from the model,
+/// not from a live database. Runtime configuration wins from environment/user-secrets.
+/// </summary>
 public sealed class FitnessProfileDbContextFactory : IDesignTimeDbContextFactory<FitnessProfileDbContext>
 {
     public FitnessProfileDbContext CreateDbContext(string[] args)

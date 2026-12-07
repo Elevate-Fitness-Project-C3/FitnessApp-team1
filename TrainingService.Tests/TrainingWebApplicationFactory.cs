@@ -68,7 +68,8 @@ internal sealed class TrainingWebApplicationFactory : WebApplicationFactory<Prog
             services.RemoveAll<DbContextOptions<TrainingDbContext>>();
             services.RemoveAll<DbContextOptions>();
 
-
+            // AddSqlServerConfiguration registers provider services in DI. Remove them so
+            // only the SQLite provider remains in the WebApplicationFactory test host.
             var sqlServerServices = services
                 .Where(d =>
                     d.ServiceType.Assembly.GetName().Name == "Microsoft.EntityFrameworkCore.SqlServer" ||

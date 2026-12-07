@@ -104,7 +104,7 @@ public sealed class ProfileApiTests : IDisposable
     }
 
     [Fact]
-    public async Task PatchAndMeasurements_IncompleteOnboarding_Return403WithCode()
+    public async Task PatchAndMeasurements_IncompleteOnboarding_Return409()
     {
         var userId = Guid.NewGuid();
         SeedProfile(userId, completed: false);
@@ -117,10 +117,10 @@ public sealed class ProfileApiTests : IDisposable
             "/api/profile/measurements",
             new { heightCm = 180m, weightKg = 80m });
 
-        Assert.Equal(HttpStatusCode.Forbidden, patch.StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, post.StatusCode);
-        Assert.Contains("onboarding_incomplete", await patch.Content.ReadAsStringAsync());
-        Assert.Contains("onboarding_incomplete", await post.Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.Conflict, patch.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, post.StatusCode);
+        Assert.Contains("Onboarding required", await patch.Content.ReadAsStringAsync());
+        Assert.Contains("Onboarding required", await post.Content.ReadAsStringAsync());
         Assert.Equal(0, MeasurementCount(userId));
     }
 

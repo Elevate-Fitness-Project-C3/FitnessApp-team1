@@ -25,7 +25,8 @@ public static class FitnessAuthExtensions
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer();
 
-
+        // Configure from the validated IOptions instance rather than capturing IConfiguration
+        // at registration time. This also works with WebApplicationFactory config overrides.
         services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
             .Configure<IOptions<JwtOptions>>((options, jwtOptions) =>
             {
@@ -60,7 +61,7 @@ public static class FitnessAuthExtensions
         return services;
     }
 
-
+    /// <summary>Protects an endpoint group with the AdminOnly policy.</summary>
     public static TBuilder RequireAdmin<TBuilder>(this TBuilder builder)
         where TBuilder : IEndpointConventionBuilder
         => builder.RequireAuthorization(AuthPolicies.AdminOnly);

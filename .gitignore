@@ -365,3 +365,7 @@ FodyWeavers.xsd
 /.env
 docker-compose.vs.debug.yml
 docker-compose.vs.release.yml
+
+# Local environment configuration
+.env.*
+!.env.example

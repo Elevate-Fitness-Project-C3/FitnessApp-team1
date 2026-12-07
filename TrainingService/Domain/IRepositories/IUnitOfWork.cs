@@ -1,10 +1,11 @@
+﻿
 namespace TrainingService.Domain.IRepositories
 {
     public interface IUnitOfWork : IDisposable
     {
 
         Task ExecuteAsync(Func<CancellationToken, Task> action, CancellationToken cancellationToken = default);
-
+        Task<TResult> ExecuteAsync<TResult>(Func<CancellationToken, Task<TResult>> action, CancellationToken cancellationToken = default);
         Task AddSavePointAsync(string savePointName, CancellationToken cancellationToken = default);
 
         Task RollbackToSavePointAsync(string savePointName, CancellationToken cancellationToken = default);
@@ -16,3 +17,6 @@ namespace TrainingService.Domain.IRepositories
         Task<int> SaveChangesAsync(CancellationToken cancellationToken);
     }
 }
+
+
+

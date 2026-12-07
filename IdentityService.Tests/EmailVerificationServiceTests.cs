@@ -15,6 +15,11 @@ public sealed class CapturingEmailSender : IEmailSender
     public List<(string To, string Code)> Sent { get; } = [];
     public string LastCode => Sent[^1].Code;
 
+    public Task SendAsync(string toEmail, string subject, string body, CancellationToken ct = default)
+    {
+        throw new NotImplementedException();
+    }
+
     public Task SendVerificationCodeAsync(string toEmail, string code, string body, CancellationToken ct = default)
     {
         lock (Sent) Sent.Add((toEmail, code));
@@ -22,7 +27,9 @@ public sealed class CapturingEmailSender : IEmailSender
     }
 }
 
-
+/// <summary>
+/// File-based SQLite so several DbContexts (= several parallel requests) hit one real database.
+/// </summary>
 public sealed class TestEnv : IDisposable
 {
     private readonly string _dbPath = Path.Combine(Path.GetTempPath(), $"verif-{Guid.NewGuid():N}.db");
@@ -54,7 +61,7 @@ public sealed class TestEnv : IDisposable
     public void Dispose()
     {
         SqliteConnection.ClearAllPools();
-        try { File.Delete(_dbPath); } catch {  }
+        try { File.Delete(_dbPath); } catch { /* best effort */ }
     }
 }
 
