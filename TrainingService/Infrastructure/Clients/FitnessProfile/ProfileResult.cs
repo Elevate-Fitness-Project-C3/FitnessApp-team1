@@ -1,6 +1,4 @@
-﻿using System.Text.Json.Serialization;
-using TrainingService.Domain.Enums;
-using TrainingService.Features.TrainingPrograms.ProgramRecommendations.Dtos;
+﻿using TrainingService.Domain.Enums;
 
 namespace TrainingService.Infrastructure.Clients.FitnessProfile
 {
@@ -18,16 +16,18 @@ namespace TrainingService.Infrastructure.Clients.FitnessProfile
         public static ProfileResult ServiceUnavailable() => new() { IsServiceUnavailable = true };
     }
 
-    public class UserProfileResponse
-    {
-        public Guid UserId { get; init; }
-        [property: JsonPropertyName("primaryFitnessGoal")]
-        [property: JsonConverter(typeof(JsonStringEnumConverter))]
-        public FitnessGoal PrimaryFitnessGoal { get; init; }
-        public string? TrainingExperienceLevel { get; init; }
-        public int? AvailableDaysPerWeek { get; init; }
-        public bool IsOnboardingCompleted { get; init; }
-    }
+    public sealed record UserProfileResponse(
+        Guid UserId,
+        FitnessGoal PrimaryFitnessGoal,
+        string? TrainingExperienceLevel,
+        int? AvailableDaysPerWeek,
+        bool IsOnboardingCompleted);
 
-
+    // The producer uses its own goal names. Keep the wire contract separate.
+    public sealed record FitnessProfileWireResponse(
+        Guid UserId,
+        string? PrimaryFitnessGoal,
+        string? TrainingExperienceLevel,
+        int? AvailableDaysPerWeek,
+        bool? IsOnboardingCompleted);
 }

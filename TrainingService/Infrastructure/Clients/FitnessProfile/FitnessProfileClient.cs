@@ -1,7 +1,6 @@
 ﻿using System.Net;
-using System.Net.Http.Headers;
 using System.Text.Json;
-using TrainingService.Features.TrainingPrograms.ProgramRecommendations.Dtos;
+using TrainingService.Domain.Enums;
 using TrainingService.Infrastructure.Clients.FitnessProfile;
 
 namespace TrainingService.Infrastructure.Clients
@@ -35,16 +34,36 @@ namespace TrainingService.Infrastructure.Clients
                     return ProfileResult.ServiceUnavailable();
                 }
 
-                var profile = await response.Content.ReadFromJsonAsync<UserProfileResponse>(cancellationToken);
+                var profile = await response.Content.ReadFromJsonAsync<FitnessProfileWireResponse>(cancellationToken);
+                if (profile is null || profile.UserId == Guid.Empty ||
+                    !profile.IsOnboardingCompleted.HasValue)
+                {
+                    _logger.LogWarning("Fitness Profile Service returned an incomplete response contract");
+                    return ProfileResult.ServiceUnavailable();
+                }
 
-                return profile is null
-                    ? ProfileResult.ServiceUnavailable()
-                    : ProfileResult.Success(profile);
+                FitnessGoal? goal = profile.PrimaryFitnessGoal switch
+                {
+                    "LoseWeight" => FitnessGoal.WeightLoss,
+                    "MaintainWeight" => FitnessGoal.GeneralFitness,
+                    "GainMuscle" => FitnessGoal.MuscleGain,
+                    _ => null
+                };
+
+                if (!goal.HasValue)
+                {
+                    _logger.LogWarning("Fitness Profile Service returned an unsupported fitness goal");
+                    return ProfileResult.ServiceUnavailable();
+                }
+
+                return ProfileResult.Success(new UserProfileResponse(
+                    profile.UserId, goal.Value, profile.TrainingExperienceLevel,
+                    profile.AvailableDaysPerWeek, profile.IsOnboardingCompleted.Value));
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
                 _logger.LogWarning("Fitness Profile Service request timed out");
-                return ProfileResult.ServiceUnavailable();     
+                return ProfileResult.ServiceUnavailable();
             }
             catch (HttpRequestException ex)
             {
@@ -59,4 +78,3 @@ namespace TrainingService.Infrastructure.Clients
         }
     }
 }
-
