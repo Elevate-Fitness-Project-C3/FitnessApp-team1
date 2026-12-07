@@ -1,12 +1,13 @@
 
+using FitnessApp.Auth;
 using Microsoft.EntityFrameworkCore;
 using TrainingService.Extensions;
+using TrainingService.Features.ProgramWorkoutSlotFeature.CreateProgramWorkoutSlot.Endpoints;
 using TrainingService.Features.TrainingPrograms;
 using TrainingService.Features.WorkoutExercises;
 using TrainingService.Features.Workouts;
+using TrainingService.Features.WorkoutSessionFeature.CreateWorkoutSession.Endpoints;
 using TrainingService.Infrastructure.Persistence;
-using FitnessApp.Auth;
-using TrainingService.Features.ProgramWorkoutSlotFeature.CreateProgramWorkoutSlot.Endpoints;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -66,6 +67,7 @@ app.MapWorkoutsEndpoints();
 app.MapWorkoutExerciseEndpoints();
 app.MapTrainingProgramEndpoints();
 app.MapCreateProgramWorkoutSlotEndpoint();
+app.MapStartWorkoutSessionEndpoint();
 
 
 

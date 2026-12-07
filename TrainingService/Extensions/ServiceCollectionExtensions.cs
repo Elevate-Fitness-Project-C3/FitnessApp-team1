@@ -2,6 +2,9 @@ using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using TrainingService.Domain.IRepositories;
+using TrainingService.Features.ProgramWorkoutSlotFeature.CreateProgramWorkoutSlot.Endpoints;
+using TrainingService.Features.SessionExerciseFeature.RecordPerformedExercise.Endpoints;
+using TrainingService.Features.SessionExerciseFeature.RecordSkippedExercises.Endpoints;
 using TrainingService.Features.Shared.Validation;
 using TrainingService.Features.TrainingProgramFeature.Endpoints;
 using TrainingService.Features.TrainingPrograms.ArchiveTrainingProgram.Controllers;
@@ -9,8 +12,10 @@ using TrainingService.Features.TrainingPrograms.PreviewProgramSelection.Controll
 using TrainingService.Features.TrainingPrograms.ProgramRecommendations.Endpoints;
 using TrainingService.Features.TrainingPrograms.PublishTrainingProgram.Controllers;
 using TrainingService.Features.TrainingPrograms.SelectTrainingProgram.Controllers;
-using TrainingService.Features.ProgramWorkoutSlotFeature.CreateProgramWorkoutSlot.Endpoints;
 using TrainingService.Features.UserTrainingProgramFeature.GetActiveTrainingProgramForUser.Endpoints;
+using TrainingService.Features.WorkoutSessionFeature.CancelWorkoutSession.Endpoints;
+using TrainingService.Features.WorkoutSessionFeature.CompleteWorkoutSession.Endpoints;
+using TrainingService.Features.WorkoutSessionFeature.CreateWorkoutSession.Endpoints;
 using TrainingService.Infrastructure.Clients;
 using TrainingService.Infrastructure.DataAccess;
 using TrainingService.Infrastructure.Persistence;
@@ -95,6 +100,20 @@ public static class ServiceCollectionExtensions
     {
         app.MapCreateProgramWorkoutSlotEndpoint();
 
+        return app;
+    }
+
+    public static IEndpointRouteBuilder MapWorkoutSessionEndpoints(this IEndpointRouteBuilder app)
+    {
+        app.MapStartWorkoutSessionEndpoint();
+        app.MapCompleteWorkoutSessionEndpoint();
+        app.MapCancelWorkoutSessionEndpoint();
+        return app;
+    }
+    public static IEndpointRouteBuilder MapSessionExerciseEndpoints(this IEndpointRouteBuilder app)
+    {
+        app.MapRecordPerformedExerciseEndpoint();
+        app.MapRecordSkippedExerciseEndpoint();
         return app;
     }
 
