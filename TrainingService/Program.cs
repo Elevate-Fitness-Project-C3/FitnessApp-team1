@@ -6,7 +6,7 @@ using TrainingService.Features.ExerciseFeature.Endpoints;
 using TrainingService.Features.ProgramWorkoutSlotFeature.CreateProgramWorkoutSlot.Endpoints;
 using TrainingService.Features.TrainingPrograms;
 using TrainingService.Features.WorkoutExercises;
-using TrainingService.Features.Workouts;
+using TrainingService.Features.WorkoutTemplates;
 using TrainingService.Features.WorkoutSessionFeature.CreateWorkoutSession.Endpoints;
 using TrainingService.Infrastructure.Persistence;
 

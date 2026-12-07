@@ -246,6 +246,11 @@ namespace TrainingService.Migrations
 
                     b.HasIndex("TrainingProgramId");
 
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_UserTrainingPrograms_UserId_Active")
+                        .HasFilter("[Status] = 0 AND [IsDeleted] = 0");
+
                     b.ToTable("UserTrainingPrograms");
                 });
 

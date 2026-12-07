@@ -34,8 +34,7 @@ namespace TrainingService.Features.TrainingPrograms.PublishTrainingProgram.Handl
             var program = structureResult.Data!;
 
             if (program.Status != ProgramStatus.Draft)
-                return RequestResponse<Unit>.Fail(
-                    $"Only Draft programs can be published. Current status: {program.Status}.", 409);
+                return RequestResponse<Unit>.Fail($"Only Draft programs can be published. Current status: {program.Status}.", 409);
 
             var problems = ProgramPublishRules.Check(program);
             if (problems.Count > 0)

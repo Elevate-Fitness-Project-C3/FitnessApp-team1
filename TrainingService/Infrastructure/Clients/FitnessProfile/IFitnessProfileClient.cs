@@ -1,9 +1,10 @@
 ﻿using TrainingService.Features.TrainingPrograms.ProgramRecommendations.Dtos;
+using TrainingService.Infrastructure.Clients.FitnessProfile;
 
 namespace TrainingService.Infrastructure.Clients
 {
     public interface IFitnessProfileClient
     {
-        Task<UserProfileDto?> GetProfileAsync(CancellationToken cancellationToken = default);
+        Task<ProfileResult> GetProfileAsync(CancellationToken cancellationToken = default);
     }
 }

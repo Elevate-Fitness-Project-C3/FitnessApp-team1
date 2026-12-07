@@ -5,7 +5,6 @@ namespace TrainingService.Features.TrainingPrograms.Common.Rules;
 
 public static class ProgramRecommendationRules
 {
-    // بنبعت الـ 3 قيم كـ Parameters مباشرة
     public static (int Score, List<string> Warnings) Calculate(
         FitnessGoal programGoal,
         ExperienceLevel programLevel,

@@ -32,7 +32,7 @@ namespace TrainingService.Features.TrainingPrograms.SwitchTrainingProgram.Handle
                 UpdatedAt = DateTime.UtcNow
             };
 
-            _userProgramRepo.SaveInclude(stopped,
+             _userProgramRepo.SaveInclude(stopped,
                 nameof(UserTrainingProgram.Status),
                 nameof(UserTrainingProgram.StoppedAt),
                 nameof(UserTrainingProgram.UpdatedAt));

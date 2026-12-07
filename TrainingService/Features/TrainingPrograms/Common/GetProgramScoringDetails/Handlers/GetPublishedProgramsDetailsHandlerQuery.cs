@@ -9,9 +9,7 @@ using TrainingService.Features.TrainingPrograms.Common.GetProgramScoringDetails.
 
 namespace TrainingService.Features.TrainingPrograms.Common.GetProgramScoringDetails.Handlers
 {
-    public class GetPublishedProgramsScoringDetailsQueryHandler
-        : IRequestHandler<GetPublishedProgramsScoringDetailsQuery,
-            RequestResponse<List<ProgramScoringDetailsDto>>>
+    public class GetPublishedProgramsScoringDetailsQueryHandler: IRequestHandler<GetPublishedProgramsScoringDetailsQuery,RequestResponse<List<ProgramScoringDetailsDto>>>
     {
         private readonly IGenericRepository<TrainingProgram> _programRepo;
 
@@ -21,9 +19,7 @@ namespace TrainingService.Features.TrainingPrograms.Common.GetProgramScoringDeta
             _programRepo = programRepo;
         }
 
-        public async Task<RequestResponse<List<ProgramScoringDetailsDto>>> Handle(
-            GetPublishedProgramsScoringDetailsQuery request,
-            CancellationToken cancellationToken)
+        public async Task<RequestResponse<List<ProgramScoringDetailsDto>>> Handle(GetPublishedProgramsScoringDetailsQuery request, CancellationToken cancellationToken)
         {
             var programs = await _programRepo.GetAll()
                 .Where(p => p.Status == ProgramStatus.Published)
@@ -37,9 +33,7 @@ namespace TrainingService.Features.TrainingPrograms.Common.GetProgramScoringDeta
                     p.AccessTier))
                 .ToListAsync(cancellationToken);
 
-            return RequestResponse<List<ProgramScoringDetailsDto>>.Ok(
-                programs,
-                "Published programs scoring details retrieved.");
+            return RequestResponse<List<ProgramScoringDetailsDto>>.Ok(programs,"Published programs scoring details retrieved.");
         }
     }
 }

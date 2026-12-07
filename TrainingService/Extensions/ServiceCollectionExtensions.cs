@@ -7,16 +7,21 @@ using TrainingService.Features.SessionExerciseFeature.RecordPerformedExercise.En
 using TrainingService.Features.SessionExerciseFeature.RecordSkippedExercises.Endpoints;
 using TrainingService.Features.Shared.Validation;
 using TrainingService.Features.TrainingProgramFeature.Endpoints;
-using TrainingService.Features.TrainingPrograms.ArchiveTrainingProgram.Controllers;
-using TrainingService.Features.TrainingPrograms.PreviewProgramSelection.Controllers;
+using TrainingService.Features.TrainingPrograms.ArchiveTrainingProgram.Endpoints;
+using TrainingService.Features.TrainingPrograms.PreviewProgramSelection.Endpoints;
 using TrainingService.Features.TrainingPrograms.ProgramRecommendations.Endpoints;
-using TrainingService.Features.TrainingPrograms.PublishTrainingProgram.Controllers;
-using TrainingService.Features.TrainingPrograms.SelectTrainingProgram.Controllers;
+using TrainingService.Features.TrainingPrograms.PublishTrainingProgram.Endpoints;
+using TrainingService.Features.TrainingPrograms.SelectTrainingProgram.Endpoints;
+using TrainingService.Features.TrainingPrograms.StopTrainingProgram.Endpoints;
+using TrainingService.Features.TrainingPrograms.SwitchTrainingProgram.Endpoints;
 using TrainingService.Features.UserTrainingProgramFeature.GetActiveTrainingProgramForUser.Endpoints;
 using TrainingService.Features.WorkoutSessionFeature.CancelWorkoutSession.Endpoints;
 using TrainingService.Features.WorkoutSessionFeature.CompleteWorkoutSession.Endpoints;
 using TrainingService.Features.WorkoutSessionFeature.CreateWorkoutSession.Endpoints;
 using TrainingService.Infrastructure.Clients;
+using TrainingService.Infrastructure.Clients.FitnessProfile;
+using TrainingService.Features.TrainingPrograms.SwitchTrainingProgram.Endpoints;
+using TrainingService.Features.TrainingPrograms.StopTrainingProgram.Endpoints;
 using TrainingService.Infrastructure.DataAccess;
 using TrainingService.Infrastructure.Persistence;
 
@@ -88,6 +93,8 @@ public static class ServiceCollectionExtensions
         // Preview and select programs
         app.MapPreviewProgramSelectionEndpoint();
         app.MapSelectTrainingProgramEndpoint();
+        app.MapSwitchTrainingProgramEndpoint();
+        app.MapStopTrainingProgramEndpoint();
 
         // Active training program and flexible schedule
         app.MapGetActiveTrainingProgramForUserEndpoint();
@@ -122,6 +129,7 @@ public static class ServiceCollectionExtensions
         IConfiguration configuration)
     {
         services.AddHttpContextAccessor();
+        services.AddTransient<ForwardAuthorizationHandler>();
 
         services.AddHttpClient<IFitnessProfileClient, FitnessProfileClient>(
             client =>
@@ -135,7 +143,8 @@ public static class ServiceCollectionExtensions
                 client.Timeout = TimeSpan.FromSeconds(
                     configuration.GetValue<int>(
                         "FitnessProfileService:TimeoutSeconds", 5));
-            });
+            })
+            .AddHttpMessageHandler<ForwardAuthorizationHandler>();
 
         return services;
     }

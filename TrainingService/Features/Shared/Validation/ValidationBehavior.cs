@@ -35,8 +35,6 @@ public class ValidationBehavior<TRequest, TData> : IPipelineBehavior<TRequest, R
         var errors = failures
             .GroupBy(f => f.PropertyName)
             .ToDictionary(g => g.Key, g => g.Select(f => f.ErrorMessage).Distinct().ToArray());
-
-        // الـ Fail بتاعتك أنت، ونفس نوع رد الـ handler
         return RequestResponse<TData>.Fail("Validation failed.", 400, errors);
     }
 }
