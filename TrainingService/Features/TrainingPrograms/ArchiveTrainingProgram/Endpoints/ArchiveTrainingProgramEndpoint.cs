@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using TrainingService.Features.Shared;
 using TrainingService.Features.TrainingPrograms.ArchiveTrainingProgram.Commands;
 
-namespace TrainingService.Features.TrainingPrograms.ArchiveTrainingProgram.Controllers
+namespace TrainingService.Features.TrainingPrograms.ArchiveTrainingProgram.Endpoints
 {
     public static class ArchiveTrainingProgramEndpoint
     {

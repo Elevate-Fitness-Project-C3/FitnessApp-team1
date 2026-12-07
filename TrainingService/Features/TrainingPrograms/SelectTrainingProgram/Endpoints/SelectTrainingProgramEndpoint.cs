@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using TrainingService.Features.Shared;
 using TrainingService.Features.TrainingPrograms.SelectTrainingProgram.Orchestrator;
 
-namespace TrainingService.Features.TrainingPrograms.SelectTrainingProgram.Controllers
+namespace TrainingService.Features.TrainingPrograms.SelectTrainingProgram.Endpoints
 {
     public static class SelectTrainingProgramEndpoint
     {

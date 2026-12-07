@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using TrainingService.Features.Shared;
 using TrainingService.Features.TrainingPrograms.PublishTrainingProgram.Commands;
 
-namespace TrainingService.Features.TrainingPrograms.PublishTrainingProgram.Controllers
+namespace TrainingService.Features.TrainingPrograms.PublishTrainingProgram.Endpoints
 {
     public static class PublishTrainingProgramEndpoint
     {

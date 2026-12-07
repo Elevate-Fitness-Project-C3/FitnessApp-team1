@@ -5,7 +5,7 @@ using TrainingService.Features.Shared;
 using TrainingService.Features.TrainingPrograms.PreviewProgramSelection.Dtos;
 using TrainingService.Features.TrainingPrograms.PreviewProgramSelection.Queries;
 
-namespace TrainingService.Features.TrainingPrograms.PreviewProgramSelection.Controllers
+namespace TrainingService.Features.TrainingPrograms.PreviewProgramSelection.Endpoints
 {
     public static class PreviewProgramSelectionEndpoint
     {
