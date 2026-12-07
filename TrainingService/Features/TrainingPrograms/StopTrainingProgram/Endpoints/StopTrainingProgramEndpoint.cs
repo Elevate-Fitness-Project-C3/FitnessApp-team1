@@ -17,8 +17,9 @@ namespace TrainingService.Features.TrainingPrograms.StopTrainingProgram.Endpoint
                 var response = EndpointResponse<Unit>.FromResult(result);
                 return Results.Json(response, statusCode: response.StatusCode);
             })
-            .WithTags("TrainingPrograms").
-            WithName("StopTrainingProgram");
+             .WithTags("TrainingPrograms")
+            .WithName("StopTrainingProgram")
+            .RequireAuthorization();
         }
     }
 }

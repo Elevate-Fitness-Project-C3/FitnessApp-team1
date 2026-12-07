@@ -1,4 +1,6 @@
-﻿using MediatR;
+﻿using FitnessApp.Auth;
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
 using TrainingService.Features.Shared;
 using TrainingService.Features.TrainingPrograms.PreviewProgramSelection.Dtos;
 using TrainingService.Features.TrainingPrograms.PreviewProgramSelection.Queries;
@@ -7,14 +9,15 @@ namespace TrainingService.Features.TrainingPrograms.PreviewProgramSelection.Cont
 {
     public static class PreviewProgramSelectionEndpoint
     {
-        public static void MapPreviewProgramSelectionEndpoint(this IEndpointRouteBuilder app)
+          public static void MapPreviewProgramSelectionEndpoint(this IEndpointRouteBuilder app)
         {
             app.MapGet("/api/training-programs/{id:guid}/preview-selection", async (
-                Guid id,
+                [FromRoute] Guid id,
+                ICurrentUser currentUser,
                 IMediator mediator,
                 CancellationToken ct) =>
             {
-                var result = await mediator.Send(new PreviewProgramSelectionQuery(id), ct);
+                var result = await mediator.Send(new PreviewProgramSelectionQuery(id, currentUser.UserId), ct);
                 var response = EndpointResponse<ProgramSelectionPreviewDto>.FromResult(result);
                 return Results.Json(response, statusCode: response.StatusCode);
             })
@@ -22,5 +25,6 @@ namespace TrainingService.Features.TrainingPrograms.PreviewProgramSelection.Cont
             .WithName("PreviewProgramSelection")
             .RequireAuthorization();
         }
+    
     }
 }

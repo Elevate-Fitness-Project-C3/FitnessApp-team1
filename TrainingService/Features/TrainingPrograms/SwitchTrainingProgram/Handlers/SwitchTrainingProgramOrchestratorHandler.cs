@@ -23,11 +23,12 @@ namespace TrainingService.Features.TrainingPrograms.SwitchTrainingProgram.Handle
         public SwitchTrainingProgramOrchestratorHandler(IMediator mediator, IGenericRepository<UserTrainingProgram> userProgramRepo,
            IFitnessProfileClient profileClient, IUnitOfWork unitOfWork)
         {
-            _mediator = mediator; 
+            _mediator = mediator;
             _userProgramRepo = userProgramRepo;
-            _profileClient = profileClient; 
+            _profileClient = profileClient;
             _unitOfWork = unitOfWork;
         }
+
         public async Task<RequestResponse<Unit>> Handle(SwitchTrainingProgramOrchestrator request, CancellationToken cancellationToken)
         {
             var scoringResult = await _mediator.Send(new GetProgramScoringDetailsQuery(request.NewProgramId), cancellationToken);
@@ -48,28 +49,29 @@ namespace TrainingService.Features.TrainingPrograms.SwitchTrainingProgram.Handle
             if (profile is null || !profile.IsOnboardingCompleted)
                 return RequestResponse<Unit>.Fail("Please complete your fitness profile first.", 400);
 
-            var activeProgram = await _mediator.Send(new GetActiveTrainingProgramQuery(profile.UserId), cancellationToken);
+            var activeProgram = await _mediator.Send(new GetActiveTrainingProgramQuery(request.UserId), cancellationToken); 
+            
             if (!activeProgram.Success)
                 return RequestResponse<Unit>.Fail("No active program to switch from.", 404);
 
             if (activeProgram.Data!.TrainingProgramId == request.NewProgramId)
                 return RequestResponse<Unit>.Ok(Unit.Value, "Program is already active.");
 
-            var sessionResult = await _mediator.Send(new HasInProgressWorkoutSessionQuery(profile.UserId), cancellationToken);
+            var sessionResult = await _mediator.Send(
+                new HasInProgressWorkoutSessionQuery(request.UserId), cancellationToken);      
             if (sessionResult.Data)
                 return RequestResponse<Unit>.Fail("You have an in-progress workout session. Please finish or cancel it first.", 409);
 
-            var (_, warnings) = ProgramRecommendationRules.Calculate(newProgram.Goal, newProgram.Level, newProgram.DaysPerWeek, profile);
+            var (_, warnings) = ProgramRecommendationRules.Calculate(
+                newProgram.Goal, newProgram.Level, newProgram.DaysPerWeek, profile);
 
             if (warnings.Count > 0 && !request.AcceptWarnings)
-            
                 return RequestResponse<Unit>.Fail("Program has compatibility warnings. Please review and confirm.",
                     400, new Dictionary<string, string[]> { ["Warnings"] = warnings.ToArray() });
-            
+
             await _unitOfWork.ExecuteAsync(async ct =>
             {
-                var stopResult = await _mediator.Send(
-                   new StopActiveTrainingProgramCommand(profile.UserId), ct);
+                var stopResult = await _mediator.Send(new StopActiveTrainingProgramCommand(activeProgram.Data!.Id), ct);        
 
                 if (!stopResult.Success)
                     throw new InvalidOperationException(stopResult.Message);
@@ -77,7 +79,7 @@ namespace TrainingService.Features.TrainingPrograms.SwitchTrainingProgram.Handle
                 var newAttempt = new UserTrainingProgram
                 {
                     Id = Guid.NewGuid(),
-                    UserId = profile.UserId,
+                    UserId = request.UserId,                                          
                     TrainingProgramId = newProgram.ProgramId,
                     Status = AttemptStatus.Active,
                     StartedAt = DateTime.UtcNow,

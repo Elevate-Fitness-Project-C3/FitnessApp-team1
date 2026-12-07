@@ -1,7 +1,7 @@
-﻿using TrainingService.Features.WorkoutExercises.CreateWorkoutExercise.Controllers;
-using TrainingService.Features.WorkoutExercises.DeleteWorkoutExercise.Controllers;
-using TrainingService.Features.WorkoutExercises.UpdateWorkoutExercise.Controllers;
-using TrainingService.Features.Workouts.GetWorkoutExercises.Controllers;
+﻿using TrainingService.Features.WorkoutExercises.CreateWorkoutExercise.Endpoints ;
+using TrainingService.Features.WorkoutExercises.DeleteWorkoutExercise.Endpoints;
+using TrainingService.Features.WorkoutExercises.GetWorkoutExercises.Endpoints;
+using TrainingService.Features.WorkoutExercises.UpdateWorkoutExercise.Endpoints;
 
 namespace TrainingService.Features.WorkoutExercises
 {

@@ -2,6 +2,7 @@ using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using TrainingService.Domain.IRepositories;
+using TrainingService.Features.ProgramWorkoutSlotFeature.CreateProgramWorkoutSlot.Endpoints;
 using TrainingService.Features.Shared.Validation;
 using TrainingService.Features.TrainingProgramFeature.Endpoints;
 using TrainingService.Features.TrainingPrograms.ArchiveTrainingProgram.Controllers;
@@ -9,9 +10,9 @@ using TrainingService.Features.TrainingPrograms.PreviewProgramSelection.Controll
 using TrainingService.Features.TrainingPrograms.ProgramRecommendations.Endpoints;
 using TrainingService.Features.TrainingPrograms.PublishTrainingProgram.Controllers;
 using TrainingService.Features.TrainingPrograms.SelectTrainingProgram.Controllers;
-using TrainingService.Features.ProgramWorkoutSlotFeature.CreateProgramWorkoutSlot.Endpoints;
 using TrainingService.Features.UserTrainingProgramFeature.GetActiveTrainingProgramForUser.Endpoints;
 using TrainingService.Infrastructure.Clients;
+using TrainingService.Infrastructure.Clients.FitnessProfile;
 using TrainingService.Infrastructure.DataAccess;
 using TrainingService.Infrastructure.Persistence;
 
@@ -98,25 +99,22 @@ public static class ServiceCollectionExtensions
         return app;
     }
 
-    public static IServiceCollection AddFitnessProfileClient(
-        this IServiceCollection services,
-        IConfiguration configuration)
+    public static IServiceCollection AddFitnessProfileClient(this IServiceCollection services,IConfiguration configuration)
     {
         services.AddHttpContextAccessor();
+        services.AddTransient<ForwardAuthorizationHandler>();       
 
         services.AddHttpClient<IFitnessProfileClient, FitnessProfileClient>(
             client =>
             {
-                var baseUrl = configuration["FitnessProfileService:BaseUrl"]
-                    ?? throw new InvalidOperationException(
-                        "FitnessProfileService:BaseUrl is missing.");
+                var baseUrl = configuration["FitnessProfileService:BaseUrl"]?? 
+                throw new InvalidOperationException("FitnessProfileService:BaseUrl is missing.");
 
                 client.BaseAddress = new Uri(baseUrl);
 
-                client.Timeout = TimeSpan.FromSeconds(
-                    configuration.GetValue<int>(
-                        "FitnessProfileService:TimeoutSeconds", 5));
-            });
+                client.Timeout = TimeSpan.FromSeconds(configuration.GetValue<int>("FitnessProfileService:TimeoutSeconds", 5));
+            })
+            .AddHttpMessageHandler<ForwardAuthorizationHandler>();     
 
         return services;
     }

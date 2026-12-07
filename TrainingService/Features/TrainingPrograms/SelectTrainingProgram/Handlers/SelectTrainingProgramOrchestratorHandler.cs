@@ -1,5 +1,4 @@
 ﻿using MediatR;
-using Microsoft.EntityFrameworkCore;
 using TrainingService.Domain.Entities;
 using TrainingService.Domain.Enums;
 using TrainingService.Domain.IRepositories;
@@ -51,18 +50,18 @@ namespace TrainingService.Features.TrainingPrograms.SelectTrainingProgram.Handle
             if (profile is null || !profile.IsOnboardingCompleted)
                 return RequestResponse<Unit>.Fail("Please complete your fitness profile first.", 400);
 
-
-            var activeResult = await _mediator.Send(new GetActiveTrainingProgramQuery(profile.UserId), cancellationToken);
+            var activeResult = await _mediator.Send(new GetActiveTrainingProgramQuery(request.UserId), cancellationToken);   
 
             if (activeResult.Success)
             {
                 if (activeResult.Data!.TrainingProgramId == request.ProgramId)
                     return RequestResponse<Unit>.Ok(Unit.Value, "Program is already active.");
 
-                return RequestResponse<Unit>.Fail( "You already have an active program. Use switch to change it.", 409);
+                return RequestResponse<Unit>.Fail("You already have an active program. Use switch to change it.", 409);
             }
 
-            var (_, warnings) = ProgramRecommendationRules.Calculate( programDto.Goal,programDto.Level,programDto.DaysPerWeek,profile);
+            var (_, warnings) = ProgramRecommendationRules.Calculate(
+                programDto.Goal, programDto.Level, programDto.DaysPerWeek, profile);
 
             if (warnings.Count > 0 && !request.AcceptWarnings)
                 return RequestResponse<Unit>.Fail("Program has compatibility warnings. Please review and confirm.", 400,
@@ -71,7 +70,7 @@ namespace TrainingService.Features.TrainingPrograms.SelectTrainingProgram.Handle
             var newAttempt = new UserTrainingProgram
             {
                 Id = Guid.NewGuid(),
-                UserId = profile.UserId,
+                UserId = request.UserId,                                                  
                 TrainingProgramId = programDto.ProgramId,
                 Status = AttemptStatus.Active,
                 StartedAt = DateTime.UtcNow,

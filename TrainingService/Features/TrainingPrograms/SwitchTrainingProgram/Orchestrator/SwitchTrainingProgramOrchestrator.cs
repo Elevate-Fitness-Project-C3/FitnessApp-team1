@@ -3,5 +3,5 @@ using TrainingService.Features.Shared;
 
 namespace TrainingService.Features.TrainingPrograms.SwitchTrainingProgram.Orchestrator
 {
-    public record SwitchTrainingProgramOrchestrator(Guid NewProgramId, bool AcceptWarnings): IRequest<RequestResponse<Unit>>;
+    public record SwitchTrainingProgramOrchestrator(Guid NewProgramId, bool AcceptWarnings, Guid UserId): IRequest<RequestResponse<Unit>>;
 }

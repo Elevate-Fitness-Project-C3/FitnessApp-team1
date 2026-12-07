@@ -16,7 +16,8 @@ namespace TrainingService.Features.TrainingPrograms.PublishTrainingProgram.Contr
                 return Results.Json(response, statusCode: response.StatusCode);
             })
         .WithTags("TrainingPrograms")
-        .WithName("PublishTrainingProgram");
+        .WithName("PublishTrainingProgram")
+        .RequireAuthorization(policy => policy.RequireRole("Admin"));
         }
     }
 }

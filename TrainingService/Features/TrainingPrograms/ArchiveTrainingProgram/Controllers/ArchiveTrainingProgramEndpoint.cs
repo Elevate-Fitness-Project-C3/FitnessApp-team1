@@ -17,7 +17,8 @@ namespace TrainingService.Features.TrainingPrograms.ArchiveTrainingProgram.Contr
                     return Results.Json(response, statusCode: response.StatusCode);
                 })
             .WithTags("TrainingPrograms")
-            .WithName("ArchiveTrainingProgram");
+            .WithName("ArchiveTrainingProgram")
+            .RequireAuthorization(policy => policy.RequireRole("Admin"));
         }
     }
 }

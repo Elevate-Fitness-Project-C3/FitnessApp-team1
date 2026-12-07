@@ -35,17 +35,6 @@ namespace TrainingService.Features.TrainingPrograms.PreviewProgramSelection.Hand
 
             var program = scoringResult.Data!;
 
-            var programEntity = new TrainingProgram
-            {
-                Id = program.ProgramId,
-                Title = program.Title,
-                Goal = program.Goal,
-                RequiredLevel = program.Level,
-                DaysPerWeek = program.DaysPerWeek,
-                Status = program.Status,
-                AccessTier = program.AccessTier
-            };
-
             var profile = await _profileClient.GetProfileAsync(cancellationToken);
             if (profile is null || !profile.IsOnboardingCompleted)return RequestResponse<ProgramSelectionPreviewDto>
                     .Fail("Please complete your fitness profile first.", 400);
