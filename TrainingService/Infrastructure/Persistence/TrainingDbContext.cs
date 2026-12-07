@@ -1,5 +1,6 @@
 namespace TrainingService.Infrastructure.Persistence;
 
+using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 using TrainingService.Domain.Common;
@@ -20,6 +21,12 @@ public class TrainingDbContext(DbContextOptions<TrainingDbContext> options) : Db
     {
         base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(TrainingDbContext).Assembly);
+
+        
+        // MassTransit Outbox and Inbox configuration
+        modelBuilder.AddInboxStateEntity();
+        modelBuilder.AddOutboxMessageEntity();
+        modelBuilder.AddOutboxStateEntity();
 
 
         foreach (var entityType in modelBuilder.Model.GetEntityTypes())

@@ -6,7 +6,10 @@ namespace TrainingService.Features.SessionExerciseFeature.DTOs.RecordPerformedEx
     {
         public Guid Id { get; set; }
         public Guid UserId { get; set; }
+        public Guid UserTrainingProgramId { get; set; }
         public Guid ProgramWorkoutSlotId { get; set; }
+        public Guid ProgramId { get; set; }
+        public Guid SlotProgramId { get; set; }
         public Guid WorkoutId { get; set; }
         public SessionStatus Status { get; set; }
     }

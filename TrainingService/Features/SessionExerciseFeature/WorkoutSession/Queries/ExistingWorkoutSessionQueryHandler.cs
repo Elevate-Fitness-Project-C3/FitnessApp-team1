@@ -22,14 +22,17 @@ namespace TrainingService.Features.SessionExerciseFeature.WorkoutSession.Queries
                  {
                      Id = s.Id,
                      UserId = s.UserId,
+                     UserTrainingProgramId = s.UserTrainingProgramId,
                      ProgramWorkoutSlotId = s.ProgramWorkoutSlotId,
+                     ProgramId = s.UserTrainingProgram.TrainingProgramId,
+                     SlotProgramId = s.ProgramWorkoutSlot.ProgramId,
                      WorkoutId = s.ProgramWorkoutSlot.WorkoutId,
                      Status = s.Status
                  })
                  .FirstOrDefaultAsync(ct);
 
             if (session == null)
-                return RequestResponse<WorkoutSessionDto>.Fail("Workout session not found.");
+                return RequestResponse<WorkoutSessionDto>.Fail("Workout session not found.",404);
         
             return RequestResponse<WorkoutSessionDto>.Ok(session);
         }
