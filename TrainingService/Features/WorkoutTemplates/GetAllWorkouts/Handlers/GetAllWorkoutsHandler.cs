@@ -33,6 +33,7 @@ namespace TrainingService.Features.WorkoutTemplates.GetAllWorkouts.Handlers
 
             var pagedResult = await query   
                 .OrderBy(w => w.Title)
+                .ThenBy(w => w.Id)
                 .Select(w => new WorkoutDto(
                     w.Id,
                     w.Title,

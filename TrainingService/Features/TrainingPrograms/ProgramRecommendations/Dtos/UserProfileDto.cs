@@ -8,7 +8,7 @@ namespace TrainingService.Features.TrainingPrograms.ProgramRecommendations.Dtos
         [property: JsonPropertyName("primaryFitnessGoal")]
         FitnessGoal PrimaryFitnessGoal,
         string? TrainingExperienceLevel,
-        byte? AvailableDaysPerWeek,
+        int? AvailableDaysPerWeek,
         bool IsOnboardingCompleted
     );
 }

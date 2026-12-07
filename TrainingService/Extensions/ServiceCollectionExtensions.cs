@@ -10,6 +10,8 @@ using TrainingService.Features.TrainingPrograms.PreviewProgramSelection.Endpoint
 using TrainingService.Features.TrainingPrograms.ProgramRecommendations.Endpoints;
 using TrainingService.Features.TrainingPrograms.PublishTrainingProgram.Endpoints;
 using TrainingService.Features.TrainingPrograms.SelectTrainingProgram.Endpoints;
+using TrainingService.Features.TrainingPrograms.StopTrainingProgram.Endpoints;
+using TrainingService.Features.TrainingPrograms.SwitchTrainingProgram.Endpoints;
 using TrainingService.Features.UserTrainingProgramFeature.GetActiveTrainingProgramForUser.Endpoints;
 using TrainingService.Infrastructure.Clients;
 using TrainingService.Infrastructure.Clients.FitnessProfile;
@@ -84,6 +86,8 @@ public static class ServiceCollectionExtensions
         // Preview and select programs
         app.MapPreviewProgramSelectionEndpoint();
         app.MapSelectTrainingProgramEndpoint();
+        app.MapSwitchTrainingProgramEndpoint();
+        app.MapStopTrainingProgramEndpoint();
 
         // Active training program and flexible schedule
         app.MapGetActiveTrainingProgramForUserEndpoint();
