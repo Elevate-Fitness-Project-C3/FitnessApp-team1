@@ -12,20 +12,20 @@
   <ItemGroup>
     <Compile Remove="Features\TrainingPrograms\ProgramRecommendations\Rules\**" />
     <Compile Remove="Features\WorkoutExercises\CreateWorkoutExercise\Dtos\**" />
-    <Compile Remove="Features\Workouts\CreateWorkout\Dtos\**" />
-    <Compile Remove="Features\Workouts\CreateWorkout\Queries\**" />
+    <Compile Remove="Features\WorkoutTemplates\CreateWorkout\Dtos\**" />
+    <Compile Remove="Features\WorkoutTemplates\CreateWorkout\Queries\**" />
     <Content Remove="Features\TrainingPrograms\ProgramRecommendations\Rules\**" />
     <Content Remove="Features\WorkoutExercises\CreateWorkoutExercise\Dtos\**" />
-    <Content Remove="Features\Workouts\CreateWorkout\Dtos\**" />
-    <Content Remove="Features\Workouts\CreateWorkout\Queries\**" />
+    <Content Remove="Features\WorkoutTemplates\CreateWorkout\Dtos\**" />
+    <Content Remove="Features\WorkoutTemplates\CreateWorkout\Queries\**" />
     <EmbeddedResource Remove="Features\TrainingPrograms\ProgramRecommendations\Rules\**" />
     <EmbeddedResource Remove="Features\WorkoutExercises\CreateWorkoutExercise\Dtos\**" />
-    <EmbeddedResource Remove="Features\Workouts\CreateWorkout\Dtos\**" />
-    <EmbeddedResource Remove="Features\Workouts\CreateWorkout\Queries\**" />
+    <EmbeddedResource Remove="Features\WorkoutTemplates\CreateWorkout\Dtos\**" />
+    <EmbeddedResource Remove="Features\WorkoutTemplates\CreateWorkout\Queries\**" />
     <None Remove="Features\TrainingPrograms\ProgramRecommendations\Rules\**" />
     <None Remove="Features\WorkoutExercises\CreateWorkoutExercise\Dtos\**" />
-    <None Remove="Features\Workouts\CreateWorkout\Dtos\**" />
-    <None Remove="Features\Workouts\CreateWorkout\Queries\**" />
+    <None Remove="Features\WorkoutTemplates\CreateWorkout\Dtos\**" />
+    <None Remove="Features\WorkoutTemplates\CreateWorkout\Queries\**" />
   </ItemGroup>
 
   <ItemGroup>
@@ -56,8 +56,8 @@
     <Folder Include="Features\WorkoutExercises\CreateWorkoutExercise\Commands\" />
     <Folder Include="Features\WorkoutExercises\DeleteWorkoutExercise\Commands\" />
     <Folder Include="Features\WorkoutExercises\UpdateWorkoutExercise\Commands\" />
-    <Folder Include="Features\Workouts\DeleteWorkout\Commands\" />
-    <Folder Include="Features\Workouts\UpdateWorkout\Commands\" />
+    <Folder Include="Features\WorkoutTemplates\DeleteWorkout\Commands\" />
+    <Folder Include="Features\WorkoutTemplates\UpdateWorkout\Commands\" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,8 +1,9 @@
-﻿using MediatR;
+﻿using FitnessApp.Auth;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using TrainingService.Features.Shared;
-using TrainingService.Features.WorkoutExercises.UpdateWorkoutExercise.Orchestrator;
 using TrainingService.Features.WorkoutExercises.UpdateWorkoutExercise.Endpoints.ViewModels;
+using TrainingService.Features.WorkoutExercises.UpdateWorkoutExercise.Orchestrator;
 
 namespace TrainingService.Features.WorkoutExercises.UpdateWorkoutExercise.Endpoints
 {
@@ -30,7 +31,7 @@ namespace TrainingService.Features.WorkoutExercises.UpdateWorkoutExercise.Endpoi
             })
                 .WithTags("Workouts")
                 .WithName("UpdateWorkoutExercise")
-                .RequireAuthorization(policy => policy.RequireRole("Admin"));
+                .RequireAdmin();
         }
     
     }

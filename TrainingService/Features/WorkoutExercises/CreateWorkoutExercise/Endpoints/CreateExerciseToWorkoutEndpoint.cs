@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿using FitnessApp.Auth;
+using MediatR;
 using TrainingService.Features.Shared;
 using TrainingService.Features.WorkoutExercises.CreateWorkoutExercise.Endpoints.ViewModels;
 using TrainingService.Features.WorkoutExercises.CreateWorkoutExercise.Orchestrators;
@@ -27,7 +28,7 @@ namespace TrainingService.Features.WorkoutExercises.CreateWorkoutExercise.Endpoi
             })
             .WithTags("Workouts")
             .WithName("AddExerciseToWorkout")
-            .RequireAuthorization(policy => policy.RequireRole("Admin"));   
+            .RequireAdmin();
 
         }
     }

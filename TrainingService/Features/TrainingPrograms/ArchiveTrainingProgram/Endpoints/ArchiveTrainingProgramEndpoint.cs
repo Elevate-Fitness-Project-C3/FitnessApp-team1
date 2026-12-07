@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿using FitnessApp.Auth;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using TrainingService.Features.Shared;
 using TrainingService.Features.TrainingPrograms.ArchiveTrainingProgram.Commands;
@@ -18,7 +19,7 @@ namespace TrainingService.Features.TrainingPrograms.ArchiveTrainingProgram.Endpo
                 })
             .WithTags("TrainingPrograms")
             .WithName("ArchiveTrainingProgram")
-            .RequireAuthorization(policy => policy.RequireRole("Admin"));
+            .RequireAdmin();
         }
     }
 }

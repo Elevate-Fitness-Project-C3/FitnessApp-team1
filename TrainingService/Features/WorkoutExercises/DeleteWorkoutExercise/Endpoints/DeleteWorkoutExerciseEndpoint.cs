@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿using FitnessApp.Auth;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using TrainingService.Features.Shared;
 using TrainingService.Features.WorkoutExercises.DeleteWorkoutExercise.Orchestrator;
@@ -18,7 +19,7 @@ namespace TrainingService.Features.WorkoutExercises.DeleteWorkoutExercise.Endpoi
             })
                 .WithTags("Workouts")
                 .WithName("DeleteWorkoutExercise")
-                .RequireAuthorization(policy => policy.RequireRole("Admin"));
+                .RequireAdmin();
         }
     }
 }

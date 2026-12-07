@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using TrainingService.Extensions;
 using TrainingService.Features.TrainingPrograms;
 using TrainingService.Features.WorkoutExercises;
-using TrainingService.Features.Workouts;
+using TrainingService.Features.WorkoutTemplates;
 using TrainingService.Infrastructure.Persistence;
 using FitnessApp.Auth;
 using TrainingService.Features.ProgramWorkoutSlotFeature.CreateProgramWorkoutSlot.Endpoints;
