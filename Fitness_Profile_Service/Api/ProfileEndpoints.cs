@@ -97,7 +97,7 @@ public static class ProfileEndpoints
                 : Results.Ok(result);
         })
         .RequireCompletedOnboarding()
-        .WithName("GetMyProfile");
+        .WithName("GetMyProfileDetails");
 
         profile.MapPatch(string.Empty, async (
             UpdateProfileRequest request,
