@@ -1,4 +1,5 @@
 using FitnessProfileService.Domain;
+using FitnessProfileService.Domain.Enums;
 using FitnessProfileService.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -52,6 +53,34 @@ public sealed class ProfileService : IOnboardingGate
 
         if (profile is null)
             return null;
+
+        var latest = await LatestMeasurementAsync(userId, cancellationToken);
+        return MapProfile(profile, latest);
+    }
+
+    public async Task<ProfileResponse?> UpdatePersonalAsync(
+        Guid userId,
+        Gender? gender,
+        DateOnly? dateOfBirth,
+        FitnessGoal? primaryFitnessGoal,
+        PhysicalActivityLevel? physicalActivityLevel,
+        CancellationToken cancellationToken = default)
+    {
+        var profile = await _db.FitnessProfiles
+            .FirstOrDefaultAsync(p => p.UserId == userId && !p.IsDeleted, cancellationToken);
+
+        if (profile is null)
+            return null;
+
+        var changed = profile.UpdatePersonal(
+            gender,
+            dateOfBirth,
+            primaryFitnessGoal,
+            physicalActivityLevel,
+            _clock.GetUtcNow().UtcDateTime);
+
+        if (changed)
+            await _db.SaveChangesAsync(cancellationToken);
 
         var latest = await LatestMeasurementAsync(userId, cancellationToken);
         return MapProfile(profile, latest);
