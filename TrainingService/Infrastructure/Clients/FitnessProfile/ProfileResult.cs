@@ -20,13 +20,13 @@ namespace TrainingService.Infrastructure.Clients.FitnessProfile
 
     public class UserProfileResponse
     {
-        public Guid UserId { get; }
+        public Guid UserId { get; init; }
         [property: JsonPropertyName("primaryFitnessGoal")]
         [property: JsonConverter(typeof(JsonStringEnumConverter))]
-        public FitnessGoal PrimaryFitnessGoal { get; }
-        public string? TrainingExperienceLevel { get; }
-        public int? AvailableDaysPerWeek { get; }
-        public bool IsOnboardingCompleted { get; }
+        public FitnessGoal PrimaryFitnessGoal { get; init; }
+        public string? TrainingExperienceLevel { get; init; }
+        public int? AvailableDaysPerWeek { get; init; }
+        public bool IsOnboardingCompleted { get; init; }
     }
 
 
