@@ -20,8 +20,6 @@ using TrainingService.Features.WorkoutSessionFeature.CompleteWorkoutSession.Endp
 using TrainingService.Features.WorkoutSessionFeature.CreateWorkoutSession.Endpoints;
 using TrainingService.Infrastructure.Clients;
 using TrainingService.Infrastructure.Clients.FitnessProfile;
-using TrainingService.Features.TrainingPrograms.SwitchTrainingProgram.Endpoints;
-using TrainingService.Features.TrainingPrograms.StopTrainingProgram.Endpoints;
 using TrainingService.Infrastructure.DataAccess;
 using TrainingService.Infrastructure.Persistence;
 

@@ -35,12 +35,14 @@ namespace TrainingService.Infrastructure.Clients
                 }
 
                 var profile = await response.Content.ReadFromJsonAsync<FitnessProfileWireResponse>(cancellationToken);
-                if (profile is null || profile.UserId == Guid.Empty ||
-                    !profile.IsOnboardingCompleted.HasValue)
+                if (profile is null || profile.UserId == Guid.Empty || !profile.IsOnboardingCompleted.HasValue)
                 {
                     _logger.LogWarning("Fitness Profile Service returned an incomplete response contract");
                     return ProfileResult.ServiceUnavailable();
                 }
+
+                if (!profile.IsOnboardingCompleted.Value)
+                    return ProfileResult.Incomplete();
 
                 FitnessGoal? goal = profile.PrimaryFitnessGoal switch
                 {

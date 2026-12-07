@@ -2,23 +2,17 @@
 
 namespace TrainingService.Infrastructure.Clients.FitnessProfile
 {
-    public class ForwardAuthorizationHandler(IHttpContextAccessor accessor) : DelegatingHandler
-    {
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        public class ForwardAuthorizationHandler(IHttpContextAccessor accessor) : DelegatingHandler
         {
-            //used AuthenticationHeaderValue to set the Authorization header with the Bearer token from the incoming request    
-            var auth = accessor.HttpContext?.Request.Headers.Authorization.ToString();
-
-            if (!string.IsNullOrEmpty(auth))
+            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
             {
-                var token = auth.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
-                    ? auth.Substring("Bearer ".Length)
-                    : auth;
+                var authHeader = accessor.HttpContext?.Request.Headers.Authorization.ToString();
 
-                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                if (AuthenticationHeaderValue.TryParse(authHeader, out var header))
+                    request.Headers.Authorization = header;
+
+                return base.SendAsync(request, cancellationToken);
             }
-
-            return base.SendAsync(request, cancellationToken);
         }
-    }
+    
 }
