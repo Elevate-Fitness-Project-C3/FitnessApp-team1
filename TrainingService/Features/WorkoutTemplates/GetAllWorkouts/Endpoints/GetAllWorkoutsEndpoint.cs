@@ -11,7 +11,7 @@ namespace TrainingService.Features.WorkoutTemplates.GetAllWorkouts.Endpoints
 
         public static void MapGetAllWorkoutsEndpoint(this IEndpointRouteBuilder app)
         {
-            app.MapGet("/api/workouts", async (string? title,ExperienceLevel? difficulty, int pageIndex = 1,int pageSize = 10, IMediator mediator, CancellationToken cancellationToken) =>
+            app.MapGet("/api/workouts", async (IMediator mediator, CancellationToken cancellationToken, string? title = null, ExperienceLevel? difficulty = null, int pageIndex = 1, int pageSize = 10) =>
             {
                 var result = await mediator.Send(new GetAllWorkoutsQuery(pageIndex, pageSize, title, difficulty), cancellationToken);
                 if (!result.Success || result.Data == null)

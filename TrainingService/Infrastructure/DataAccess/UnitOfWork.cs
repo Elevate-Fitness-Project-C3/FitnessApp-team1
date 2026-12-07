@@ -1,5 +1,7 @@
 
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using System.Data;
 using TrainingService.Domain.IRepositories;
 using TrainingService.Infrastructure.Persistence;
 
@@ -88,7 +90,52 @@ public class UnitOfWork : IUnitOfWork
             }
         }
     }
+    public async Task<TResult> ExecuteAsync<TResult>(
+       Func<CancellationToken, Task<TResult>> action,
+       CancellationToken cancellationToken = default)
+    {
+        var strategy = _context.Database.CreateExecutionStrategy();
 
+        return await strategy.ExecuteAsync(
+            action,
+            async (dbContext, operation, ct) =>
+            {
+                await using var transaction =
+                    await dbContext.Database.BeginTransactionAsync(
+                        IsolationLevel.Serializable,
+                        ct);
+
+                try
+                {
+                    var result = await operation(ct);
+
+                    await dbContext.SaveChangesAsync(ct);
+                    await transaction.CommitAsync(ct);
+
+                    return result;
+                }
+                catch
+                {
+                    try
+                    {
+                        await transaction.RollbackAsync(
+                            CancellationToken.None);
+                    }
+                    catch (Exception rollbackException)
+                    {
+                        _logger.LogError(
+                            rollbackException,
+                            "Failed to rollback transaction.");
+                    }
+
+                    dbContext.ChangeTracker.Clear();
+
+                    throw;
+                }
+            },
+            verifySucceeded: null,
+            cancellationToken: cancellationToken);
+    }
     public async Task AddSavePointAsync(
         string savePointName,
         CancellationToken cancellationToken = default)

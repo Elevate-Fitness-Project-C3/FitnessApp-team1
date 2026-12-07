@@ -329,6 +329,10 @@ namespace TrainingService.Migrations
 
                     b.HasIndex("ProgramWorkoutSlotId");
 
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasFilter("[Status] = 0 AND [IsDeleted] = 0");
+
                     b.HasIndex("UserTrainingProgramId");
 
                     b.ToTable("WorkoutSessions");
