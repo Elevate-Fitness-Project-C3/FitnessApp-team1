@@ -2,6 +2,7 @@
 using FitnessApp.Auth;
 using Microsoft.EntityFrameworkCore;
 using TrainingService.Extensions;
+using TrainingService.Features.ExerciseFeature.Endpoints;
 using TrainingService.Features.ProgramWorkoutSlotFeature.CreateProgramWorkoutSlot.Endpoints;
 using TrainingService.Features.TrainingPrograms;
 using TrainingService.Features.WorkoutExercises;
@@ -63,6 +64,7 @@ if (app.Environment.IsDevelopment())
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapExercisesEndpoints();
 app.MapWorkoutsEndpoints();
 app.MapWorkoutExerciseEndpoints();
 app.MapTrainingProgramEndpoints();

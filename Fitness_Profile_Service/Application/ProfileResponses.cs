@@ -18,7 +18,10 @@ public sealed record ProfileResponse(
     string? TrainingExperienceLevel,
     byte? AvailableDaysPerWeek,
     bool IsOnboardingCompleted,
-    BodyMeasurementResponse? LatestMeasurement);
+    BodyMeasurementResponse? LatestMeasurement)
+{
+    public FitnessGoal PrimaryFitnessGoal => FitnessGoal;
+}
 
 public enum ProfileChangeStatus
 {

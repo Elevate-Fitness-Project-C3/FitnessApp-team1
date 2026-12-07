@@ -38,6 +38,45 @@ public class FitnessProfile : BaseEntity
             AvailableDaysPerWeek = availableDaysPerWeek
         };
 
+    public bool UpdatePersonal(
+        Gender? gender,
+        DateOnly? dateOfBirth,
+        FitnessGoal? primaryFitnessGoal,
+        PhysicalActivityLevel? physicalActivityLevel,
+        DateTime nowUtc)
+    {
+        var changed = false;
+
+        if (gender.HasValue && Gender != gender.Value)
+        {
+            Gender = gender.Value;
+            changed = true;
+        }
+
+        if (dateOfBirth.HasValue && DateOfBirth != dateOfBirth.Value)
+        {
+            DateOfBirth = dateOfBirth.Value;
+            changed = true;
+        }
+
+        if (primaryFitnessGoal.HasValue && PrimaryFitnessGoal != primaryFitnessGoal.Value)
+        {
+            PrimaryFitnessGoal = primaryFitnessGoal.Value;
+            changed = true;
+        }
+
+        if (physicalActivityLevel.HasValue && PhysicalActivityLevel != physicalActivityLevel.Value)
+        {
+            PhysicalActivityLevel = physicalActivityLevel.Value;
+            changed = true;
+        }
+
+        if (changed)
+            UpdatedAt = nowUtc;
+
+        return changed;
+    }
+
     public void RefreshOnboardingStatus(bool hasInitialMeasurement, DateTime nowUtc)
     {
         IsOnboardingCompleted =

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using FitnessProfileService.Domain.Enums;
 
 namespace FitnessProfileService.Application;
@@ -13,3 +14,9 @@ public sealed record OnboardingRequest(
     byte? AvailableDaysPerWeek = null);
 
 public sealed record MeasurementRequest(decimal HeightCm, decimal WeightKg);
+
+public sealed record UpdateProfileRequest(
+    JsonElement? Gender,
+    JsonElement? DateOfBirth,
+    JsonElement? PrimaryFitnessGoal,
+    JsonElement? PhysicalActivityLevel);

@@ -26,7 +26,10 @@ namespace TrainingService.Features.TrainingPrograms.Common.GetProgramStructure.H
                         s.WeekNumber,
                         s.DayNumber,
                         s.WorkoutTemplate != null,
-                        s.WorkoutTemplate != null ? s.WorkoutTemplate.WorkoutExercises.Count : 0
+                        s.WorkoutTemplate != null ? s.WorkoutTemplate.WorkoutExercises.Count : 0,
+                        s.WorkoutTemplate != null &&
+                        s.WorkoutTemplate.WorkoutExercises.Count(we => we.Exercise.IsActive && !we.Exercise.IsDeleted)
+                            != s.WorkoutTemplate.WorkoutExercises.Count
                     )).ToList()
                 ))
              .FirstOrDefaultAsync(cancellationToken);
