@@ -1,5 +1,6 @@
 namespace TrainingService.Infrastructure.Persistence;
 
+using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 using TrainingService.Domain.Common;
@@ -21,23 +22,24 @@ public class TrainingDbContext(DbContextOptions<TrainingDbContext> options) : Db
         base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(TrainingDbContext).Assembly);
 
+        
+        // MassTransit Outbox and Inbox configuration
+        modelBuilder.AddInboxStateEntity();
+        modelBuilder.AddOutboxMessageEntity();
+        modelBuilder.AddOutboxStateEntity();
+
+
         foreach (var entityType in modelBuilder.Model.GetEntityTypes())
         {
             if (typeof(BaseEntity).IsAssignableFrom(entityType.ClrType))
             {
-                var parameter = Expression.Parameter(
-                    entityType.ClrType, "e");
+                var parameter = Expression.Parameter(entityType.ClrType, "e");
+                var property = Expression.Property(parameter, nameof(BaseEntity.IsDeleted));
 
-                var property = Expression.Property(
-                    parameter, nameof(BaseEntity.IsDeleted));
+                var filter = Expression.Lambda(Expression.Not(property), parameter);
 
-                var filter = Expression.Lambda(
-                    Expression.Not(property), parameter);
-
-                modelBuilder.Entity(entityType.ClrType)
-                    .HasQueryFilter(filter);
+                modelBuilder.Entity(entityType.ClrType).HasQueryFilter(filter);
             }
         }
     }
 }
-

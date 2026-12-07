@@ -1,3 +1,4 @@
+
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
@@ -9,19 +10,60 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Features\TrainingPrograms\ProgramRecommendations\Rules\**" />
+    <Compile Remove="Features\WorkoutExercises\CreateWorkoutExercise\Dtos\**" />
+    <Compile Remove="Features\Workouts\CreateWorkout\Dtos\**" />
+    <Compile Remove="Features\Workouts\CreateWorkout\Queries\**" />
+    <Content Remove="Features\TrainingPrograms\ProgramRecommendations\Rules\**" />
+    <Content Remove="Features\WorkoutExercises\CreateWorkoutExercise\Dtos\**" />
+    <Content Remove="Features\Workouts\CreateWorkout\Dtos\**" />
+    <Content Remove="Features\Workouts\CreateWorkout\Queries\**" />
+    <EmbeddedResource Remove="Features\TrainingPrograms\ProgramRecommendations\Rules\**" />
+    <EmbeddedResource Remove="Features\WorkoutExercises\CreateWorkoutExercise\Dtos\**" />
+    <EmbeddedResource Remove="Features\Workouts\CreateWorkout\Dtos\**" />
+    <EmbeddedResource Remove="Features\Workouts\CreateWorkout\Queries\**" />
+    <None Remove="Features\TrainingPrograms\ProgramRecommendations\Rules\**" />
+    <None Remove="Features\WorkoutExercises\CreateWorkoutExercise\Dtos\**" />
+    <None Remove="Features\Workouts\CreateWorkout\Dtos\**" />
+    <None Remove="Features\Workouts\CreateWorkout\Queries\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentValidation" Version="12.2.0" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
+    <PackageReference Include="MassTransit" Version="9.2.3" />
+    <PackageReference Include="MassTransit.EntityFrameworkCore" Version="9.2.3" />
+    <PackageReference Include="MassTransit.RabbitMQ" Version="9.2.3" />
     <PackageReference Include="MediatR" Version="10.0.1" />
     <PackageReference Include="MediatR.Extensions.Microsoft.DependencyInjection" Version="10.0.1" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.11" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
+
     <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.0">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+
+    <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.23.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.0" />
-    <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.24.2-preview.1" />
-    <PackageReference Include="Scalar.AspNetCore" Version="3.0.0" />
+
     <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="11.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Features\SetTrainingRefrence\Command\" />
+    <Folder Include="Features\SetTrainingRefrence\Orchestrator\" />
+    <Folder Include="Features\TrainingPrograms\SelectTrainingProgram\Commands\" />
+    <Folder Include="Features\WorkoutExercises\CreateWorkoutExercise\Commands\" />
+    <Folder Include="Features\WorkoutExercises\DeleteWorkoutExercise\Commands\" />
+    <Folder Include="Features\WorkoutExercises\UpdateWorkoutExercise\Commands\" />
+    <Folder Include="Features\Workouts\DeleteWorkout\Commands\" />
+    <Folder Include="Features\Workouts\UpdateWorkout\Commands\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BuildingBlocks\FitnessApp.Auth\FitnessApp.Auth.csproj" />
   </ItemGroup>
 
 </Project>

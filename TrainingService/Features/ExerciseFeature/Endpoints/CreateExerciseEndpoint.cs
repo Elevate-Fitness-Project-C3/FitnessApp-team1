@@ -1,23 +1,19 @@
-﻿using TrainingService.Features.Shared;
+using FitnessApp.Auth;
 using MediatR;
 using TrainingService.Features.ExerciseFeature.Commands;
+using TrainingService.Features.Shared;
 
-namespace TrainingService.Features.ExerciseFeature.Endpoints
+namespace TrainingService.Features.ExerciseFeature.Endpoints;
+
+public static class CreateExerciseEndpoint
 {
-    public static class CreateExerciseEndpoint
+    public static void MapCreateExerciseEndpoint(this IEndpointRouteBuilder app)
     {
-        public static void MapCreateExerciseEndpoint(this IEndpointRouteBuilder app)
+        app.MapPost("/api/exercises", async (IMediator mediator, CreateExerciseCommand request, CancellationToken ct) =>
         {
-            app.MapPost("/api/exercises", async (IMediator mediator, CreateExerciseCommand request) =>
-            {
-                var result = await mediator.Send(request);
-                var response = EndpointResponse<Guid>.FromResult(result);
-
-                return Results.Json(response, statusCode: result.StatusCode);
-            })
-            .WithName("CreateExercise")
-            .WithTags("Exercises");
-            //.RequireAuthorization("AdminPolicy");
-        }
+            var result = await mediator.Send(request, ct);
+            return Results.Json(EndpointResponse<Guid>.FromResult(result), statusCode: result.StatusCode);
+        }).WithName("CreateExercise").WithTags("Exercises")
+          .RequireAuthorization(AuthPolicies.AdminOnly);
     }
 }

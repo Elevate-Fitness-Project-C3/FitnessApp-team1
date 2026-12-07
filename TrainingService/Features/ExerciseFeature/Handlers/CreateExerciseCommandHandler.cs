@@ -1,4 +1,6 @@
-﻿using MediatR;
+using MediatR;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using TrainingService.Domain.Entities;
 using TrainingService.Domain.Enums;
 using TrainingService.Domain.IRepositories;
@@ -6,43 +8,44 @@ using TrainingService.Features.ExerciseFeature.Commands;
 using TrainingService.Features.ExerciseFeature.Queries;
 using TrainingService.Features.Shared;
 
-namespace TrainingService.Features.ExerciseFeature.Handlers
+namespace TrainingService.Features.ExerciseFeature.Handlers;
+
+public sealed class CreateExerciseCommandHandler(IGenericRepository<Exercise> repository, IMediator mediator)
+    : IRequestHandler<CreateExerciseCommand, RequestResponse<Guid>>
 {
-    public class CreateExerciseCommandHandler : IRequestHandler<CreateExerciseCommand, RequestResponse<Guid>>
+    public async Task<RequestResponse<Guid>> Handle(CreateExerciseCommand request, CancellationToken ct)
     {
-        private readonly IGenericRepository<Exercise> _exerciseRepo;
-        private readonly IMediator _mediator;
+        var name = request.Name?.Trim();
+        var description = request.Description?.Trim();
+        if (string.IsNullOrWhiteSpace(name) || name.Length > ExerciseFieldLimits.Name ||
+            string.IsNullOrWhiteSpace(description) || description.Length > ExerciseFieldLimits.Description)
+            return RequestResponse<Guid>.Fail("A valid name and description are required.", 400);
+        if (!Enum.TryParse<MuscleGroup>(request.TargetMuscle, true, out var muscle) || !Enum.IsDefined(muscle))
+            return RequestResponse<Guid>.Fail("Invalid target muscle.", 400);
+        if (!Enum.TryParse<TrackingType>(request.TrackingType, true, out var tracking) || !Enum.IsDefined(tracking))
+            return RequestResponse<Guid>.Fail("Invalid tracking type.", 400);
 
-        public CreateExerciseCommandHandler(IGenericRepository<Exercise> exerciseRepo, IMediator mediator)
+        var exists = await mediator.Send(new IsExerciseNameTakenQuery(name), ct);
+        if (!exists.Success)
+            return RequestResponse<Guid>.Fail(exists.Message, exists.StatusCode, exists.Errors);
+        if (exists.Data)
+            return RequestResponse<Guid>.Fail("Exercise name is already taken.", 409);
+
+        var exercise = new Exercise
         {
-            _exerciseRepo = exerciseRepo;
-            _mediator = mediator;
-        }
-        public async Task<RequestResponse<Guid>> Handle(CreateExerciseCommand request, CancellationToken cancellationToken)
+            Name = name, Description = description, TargetMuscle = muscle,
+            TrackingType = tracking, IsActive = true
+        };
+        repository.Add(exercise);
+        try
         {
-            var isNameTakenResponse = await _mediator.Send(new IsExerciseNameTakenQuery(request.Name), cancellationToken);
-            if(isNameTakenResponse.Data)
-                return RequestResponse<Guid>.Fail("Exercise name is already taken.", 409);
-            
-            if(!Enum.TryParse<MuscleGroup>(request.TargetMuscle,true, out var targetMuscle)
-                 || !Enum.IsDefined(typeof(MuscleGroup), targetMuscle))
-                return RequestResponse<Guid>.Fail("Invalid target muscle.", 400);
-
-            if(!Enum.TryParse<TrackingType>(request.TrackingType,true, out var trackingType)
-                ||!Enum.IsDefined(typeof(TrackingType), trackingType))
-                return RequestResponse<Guid>.Fail("Invalid tracking type.", 400);
-
-            var exercise = new Exercise
-            {
-                Name = request.Name,
-                Description = request.Description ?? string.Empty,
-                TargetMuscle = targetMuscle,
-                TrackingType = trackingType,
-                IsActive= true
-            };
-            _exerciseRepo.Add(exercise);
-            await _exerciseRepo.SaveChangesAsync(cancellationToken);
-            return RequestResponse<Guid>.Created(exercise.Id);
+            await repository.SaveChangesAsync(ct);
         }
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException sql &&
+            (sql.Number is 2601 or 2627) && sql.Message.Contains("UX_Exercises_Name_NotDeleted", StringComparison.OrdinalIgnoreCase))
+        {
+            return RequestResponse<Guid>.Fail("Exercise name is already taken.", 409);
+        }
+        return RequestResponse<Guid>.Created(exercise.Id);
     }
 }

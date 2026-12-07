@@ -1,35 +1,28 @@
-﻿using MediatR;
+using MediatR;
+using Microsoft.EntityFrameworkCore;
 using TrainingService.Domain.Entities;
 using TrainingService.Domain.IRepositories;
 using TrainingService.Features.ExerciseFeature.Commands;
-using TrainingService.Features.ExerciseFeature.Queries;
 using TrainingService.Features.Shared;
 
-namespace TrainingService.Features.ExerciseFeature.Handlers
+namespace TrainingService.Features.ExerciseFeature.Handlers;
+
+public sealed class DeactivateExerciseCommandHandler(IGenericRepository<Exercise> repository)
+    : IRequestHandler<DeactivateExerciseCommand, RequestResponse<Unit>>
 {
-    public class DeactivateExerciseCommandHandler:IRequestHandler<DeactivateExerciseCommand, RequestResponse<Unit>>
+    public async Task<RequestResponse<Unit>> Handle(DeactivateExerciseCommand request, CancellationToken ct)
     {
-        private readonly IGenericRepository<Exercise> _exerciseRepo;
-        private readonly IMediator _mediator;
-        public DeactivateExerciseCommandHandler(IGenericRepository<Exercise> exerciseRepo, IMediator mediator   )
-        {
-            _exerciseRepo = exerciseRepo;
-            _mediator = mediator;
-        }
-        public async Task<RequestResponse<Unit>> Handle(DeactivateExerciseCommand request, CancellationToken cancellationToken)
-        {
-            var exercise = await _exerciseRepo.GetByIdAsync(request.ExerciseId);
-            if (exercise == null)
-                return RequestResponse<Unit>.Fail("Exercise not found.", 404);
-            
-            if (!exercise.IsActive)
-                return RequestResponse<Unit>.Ok(Unit.Value);
-            
-            exercise.IsActive = false;
-            _exerciseRepo.SaveInclude(exercise, nameof(Exercise.IsActive));
-            await _exerciseRepo.SaveChangesAsync(cancellationToken);
-            
+        if (request.ExerciseId == Guid.Empty)
+            return RequestResponse<Unit>.Fail("Exercise ID is required.", 400);
+        var exercise = await repository.GetAll().SingleOrDefaultAsync(e => e.Id == request.ExerciseId, ct);
+        if (exercise is null)
+            return RequestResponse<Unit>.Fail("Exercise not found.", 404);
+        if (!exercise.IsActive)
             return RequestResponse<Unit>.Ok(Unit.Value);
-        }
+        exercise.IsActive = false;
+        exercise.UpdatedAt = DateTime.UtcNow;
+        repository.SaveInclude(exercise, nameof(Exercise.IsActive), nameof(Exercise.UpdatedAt));
+        await repository.SaveChangesAsync(ct);
+        return RequestResponse<Unit>.Ok(Unit.Value);
     }
 }
