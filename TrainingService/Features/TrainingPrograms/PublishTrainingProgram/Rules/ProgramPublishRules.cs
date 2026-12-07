@@ -36,6 +36,8 @@ namespace TrainingService.Features.TrainingPrograms.PublishTrainingProgram.Rules
                         problems.Add($"Week {week}, Day {day} is missing.");
                     else if (slot.ExercisesCount == 0)
                         problems.Add($"Week {week}, Day {day}: the workout is missing or has no exercises.");
+                    else if (slot.HasUnavailableExercises)
+                        problems.Add($"Week {week}, Day {day}: the workout contains inactive or unavailable exercises.");
                 }
             }
 

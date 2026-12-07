@@ -36,7 +36,8 @@ namespace TrainingService.Migrations
 
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
@@ -46,7 +47,9 @@ namespace TrainingService.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)")
+                        .UseCollation("Latin1_General_100_CI_AS");
 
                     b.Property<int>("TargetMuscle")
                         .HasColumnType("int");
@@ -58,6 +61,11 @@ namespace TrainingService.Migrations
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Exercises_Name_NotDeleted")
+                        .HasFilter("[IsDeleted] = 0");
 
                     b.ToTable("Exercises");
                 });
