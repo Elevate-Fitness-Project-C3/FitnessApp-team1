@@ -20,8 +20,7 @@ namespace TrainingService.Features.TrainingPrograms.SelectTrainingProgram.Contro
                 return Results.Json(response, statusCode: response.StatusCode);
             })
             .WithTags("TrainingPrograms")
-            .WithName("SelectTrainingProgram")
-            .RequireAuthorization();
+            .WithName("SelectTrainingProgram");
         }
     }
 }

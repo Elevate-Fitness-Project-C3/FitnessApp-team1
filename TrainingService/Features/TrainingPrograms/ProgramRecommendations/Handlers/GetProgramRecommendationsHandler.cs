@@ -11,8 +11,7 @@ using TrainingService.Infrastructure.Clients;
 
 namespace TrainingService.Features.TrainingPrograms.ProgramRecommendations.Handlers;
 
-public class GetProgramRecommendationsHandler
-    : IRequestHandler<GetProgramRecommendationsQuery, RequestResponse<List<ProgramRecommendationDto>>>
+public class GetProgramRecommendationsHandler: IRequestHandler<GetProgramRecommendationsQuery, RequestResponse<List<ProgramRecommendationDto>>>
 {
     private readonly IGenericRepository<TrainingProgram> _programRepo;
     private readonly IFitnessProfileClient _profileClient;
@@ -25,9 +24,7 @@ public class GetProgramRecommendationsHandler
         _profileClient = profileClient;
     }
 
-    public async Task<RequestResponse<List<ProgramRecommendationDto>>> Handle(
-        GetProgramRecommendationsQuery request,
-        CancellationToken cancellationToken)
+    public async Task<RequestResponse<List<ProgramRecommendationDto>>> Handle( GetProgramRecommendationsQuery request, CancellationToken cancellationToken)
     {
         UserProfileDto? profile;
         try
@@ -49,26 +46,37 @@ public class GetProgramRecommendationsHandler
         }
 
         var publishedPrograms = await _programRepo.GetAll()
-            .AsNoTracking()
-            .Where(p => p.Status == ProgramStatus.Published)
-            .ToListAsync(cancellationToken);
+           .Where(p => p.Status == ProgramStatus.Published)
+           .Select(p => new
+           {
+               p.Id,
+               p.Title,
+               p.Goal,
+               p.RequiredLevel,
+               p.DaysPerWeek,
+               p.Status,
+               p.AccessTier
+           })
+           .ToListAsync(cancellationToken);
 
         var recommendations = publishedPrograms
-            .Select(program =>
-            {
-                var (score, warnings) = ProgramRecommendationRules.Calculate(program, profile);
-                return new ProgramRecommendationDto(
-                    program.Id,
-                    program.Title,
-                    score,
-                    warnings
-                );
-            })
-            .OrderByDescending(r => r.MatchScore)
-            .ThenBy(r => r.Warnings.Count)
-            .ThenBy(r => r.Title)
-            .ToList();
+    .Select(p =>
+    {
+        var (score, warnings) = ProgramRecommendationRules.Calculate(
+            p.Goal,           // FitnessGoal (Enum)
+            p.RequiredLevel,  
+            p.DaysPerWeek,    
+            profile);
+
+        return new ProgramRecommendationDto(p.Id, p.Title, score, warnings);
+    })
+    .OrderByDescending(r => r.MatchScore)
+    .ThenBy(r => r.Warnings.Count)
+    .ThenBy(r => r.Title)
+    .ToList();
 
         return RequestResponse<List<ProgramRecommendationDto>>.Ok(recommendations);
+
+
     }
 }
