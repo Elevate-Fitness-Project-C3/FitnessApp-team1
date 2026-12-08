@@ -19,6 +19,6 @@ public static class BrowseExercisesEndpoint
                 : RequestResponse<BrowseExercisesViewModel>.Fail(result.Message, result.StatusCode, result.Errors);
             return Results.Json(EndpointResponse<BrowseExercisesViewModel>.FromResult(mapped), statusCode: mapped.StatusCode);
         }).WithName("BrowseExercises").WithTags("Exercises")
-          .RequireAuthorization(AuthPolicies.AdminOnly);
+          .AllowAnonymous();
     }
 }

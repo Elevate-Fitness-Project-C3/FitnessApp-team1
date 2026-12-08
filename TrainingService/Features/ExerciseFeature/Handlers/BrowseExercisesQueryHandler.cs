@@ -18,7 +18,8 @@ public sealed class BrowseExercisesQueryHandler(IGenericRepository<Exercise> rep
             ((long)request.PageIndex - 1) * request.PageSize > int.MaxValue)
             return RequestResponse<PaginatedResult<ExerciseDto>>.Fail("Invalid pagination parameters.", 400);
 
-        var query = repository.GetAll().AsNoTracking();
+        var query = repository.GetAll().AsNoTracking()
+            .Where(e=>e.IsActive==true);
         if (!string.IsNullOrWhiteSpace(request.Name))
             query = query.Where(e => e.Name.Contains(request.Name.Trim()));
         if (request.IsActive.HasValue)
@@ -43,7 +44,6 @@ public sealed class BrowseExercisesQueryHandler(IGenericRepository<Exercise> rep
             {
                 Id = e.Id, Name = e.Name, Description = e.Description,
                 TargetMuscle = e.TargetMuscle, TrackingType = e.TrackingType,
-                IsActive = e.IsActive
             }).ToListAsync(ct);
 
         return RequestResponse<PaginatedResult<ExerciseDto>>.Ok(

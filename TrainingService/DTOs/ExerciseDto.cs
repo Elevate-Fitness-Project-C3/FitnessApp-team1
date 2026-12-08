@@ -9,5 +9,4 @@ public class ExerciseDto
     public string Description { get; set; } = string.Empty;
     public MuscleGroup TargetMuscle { get; set; }
     public TrackingType TrackingType { get; set; }
-    public bool IsActive { get; set; }
 }

@@ -19,6 +19,6 @@ public static class GetExerciseByIdEndpoint
                 : RequestResponse<ExerciseViewModel>.Fail(result.Message, result.StatusCode, result.Errors);
             return Results.Json(EndpointResponse<ExerciseViewModel>.FromResult(mapped), statusCode: mapped.StatusCode);
         }).WithName("GetExerciseById").WithTags("Exercises")
-          .RequireAuthorization(AuthPolicies.AdminOnly);
+          .AllowAnonymous();
     }
 }

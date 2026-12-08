@@ -10,7 +10,6 @@ public static class ExerciseMappingExtensions
     {
         Id = dto.Id, Name = dto.Name, Description = dto.Description,
         TargetMuscle = dto.TargetMuscle, TrackingType = dto.TrackingType,
-        IsActive = dto.IsActive
     };
 
     public static BrowseExercisesViewModel ToBrowseExercisesViewModel(this PaginatedResult<ExerciseDto> page) => new()

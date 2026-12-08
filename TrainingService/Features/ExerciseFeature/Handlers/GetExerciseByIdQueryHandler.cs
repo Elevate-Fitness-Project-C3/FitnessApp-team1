@@ -14,12 +14,11 @@ public sealed class GetExerciseByIdQueryHandler(IGenericRepository<Exercise> rep
     public async Task<RequestResponse<ExerciseDto>> Handle(GetExerciseByIdQuery request, CancellationToken ct)
     {
         var dto = await repository.GetAll().AsNoTracking()
-            .Where(e => e.Id == request.Id)
+            .Where(e => e.Id == request.Id && e.IsActive == true)
             .Select(e => new ExerciseDto
             {
                 Id = e.Id, Name = e.Name, Description = e.Description,
                 TargetMuscle = e.TargetMuscle, TrackingType = e.TrackingType,
-                IsActive = e.IsActive
             }).SingleOrDefaultAsync(ct);
         return dto is null
             ? RequestResponse<ExerciseDto>.Fail("Exercise not found.", 404)

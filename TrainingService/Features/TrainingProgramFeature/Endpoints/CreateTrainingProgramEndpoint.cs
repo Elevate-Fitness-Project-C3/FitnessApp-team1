@@ -24,6 +24,6 @@ public static class CreateTrainingProgramEndpoint
         })
         .WithName("CreateTrainingProgram")
         .WithTags("Programs")
-        .RequireAuthorization("AdminOnly");
+        .RequireAuthorization("Admin");
     }
 }
