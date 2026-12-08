@@ -1,0 +1,10 @@
+# Opt-in real email; default development setup continues to use MailHog.
+# docker compose -f docker-compose.yml -f docker-compose.override.yml -f docker-compose.gmail.yml up -d
+services:
+  identityservice:
+    environment:
+      Email__Smtp__Host: smtp.gmail.com
+      Email__Smtp__Port: "587"
+      Email__Smtp__Username: ${GMAIL_SMTP_USERNAME:?GMAIL_SMTP_USERNAME is required}
+      Email__Smtp__Password: ${GMAIL_APP_PASSWORD:?GMAIL_APP_PASSWORD is required}
+      Email__From: ${GMAIL_SMTP_USERNAME:?GMAIL_SMTP_USERNAME is required}
