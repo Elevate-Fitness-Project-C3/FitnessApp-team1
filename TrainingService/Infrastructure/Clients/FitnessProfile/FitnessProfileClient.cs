@@ -42,6 +42,9 @@ namespace TrainingService.Infrastructure.Clients
                     return ProfileResult.ServiceUnavailable();
                 }
 
+                if (!profile.IsOnboardingCompleted.Value)
+                    return ProfileResult.Incomplete();
+
                 FitnessGoal? goal = profile.PrimaryFitnessGoal switch
                 {
                     "LoseWeight" => FitnessGoal.WeightLoss,
