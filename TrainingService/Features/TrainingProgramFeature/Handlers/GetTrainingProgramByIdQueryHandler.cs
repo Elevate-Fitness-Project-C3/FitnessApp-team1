@@ -21,12 +21,13 @@ namespace TrainingService.Features.TrainingProgramFeature.Handlers
                 .Select(p => new TrainingProgramDto
                 {
                     DurationWeeks = p.DurationWeeks,
-                    DaysPerWeek = p.DaysPerWeek
+                    DaysPerWeek = p.DaysPerWeek,
+                    Status = p.Status
                 })
                 .FirstOrDefaultAsync(cancellationToken);
 
             if (dto == null)
-                return RequestResponse<TrainingProgramDto>.Fail("Training program not found");  
+                return RequestResponse<TrainingProgramDto>.Fail("Training program not found", 404);
 
             return RequestResponse<TrainingProgramDto>.Ok(dto);
         }

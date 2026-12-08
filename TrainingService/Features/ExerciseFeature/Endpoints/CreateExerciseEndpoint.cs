@@ -13,7 +13,9 @@ public static class CreateExerciseEndpoint
         {
             var result = await mediator.Send(request, ct);
             return Results.Json(EndpointResponse<Guid>.FromResult(result), statusCode: result.StatusCode);
-        }).WithName("CreateExercise").WithTags("Exercises")
+        })
+        .WithName("CreateExercise")
+        .WithTags("Exercises")
         .RequireAuthorization("Admin");
     }
 }

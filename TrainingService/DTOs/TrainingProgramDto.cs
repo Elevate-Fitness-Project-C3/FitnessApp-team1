@@ -7,5 +7,6 @@ namespace TrainingService.DTOs
     {
         public int DurationWeeks { get; set; }
         public int DaysPerWeek { get; set; }
+        public ProgramStatus Status { get; set; }
     }
 }

@@ -3,6 +3,7 @@ using TrainingService.Domain.Entities;
 using TrainingService.Domain.IRepositories;
 using TrainingService.Features.Shared;
 using TrainingService.Features.WorkoutTemplateFeature.Queries;
+using Microsoft.EntityFrameworkCore;
 
 namespace TrainingService.Features.WorkoutTemplateFeature.Handlers
 {
@@ -14,8 +15,10 @@ namespace TrainingService.Features.WorkoutTemplateFeature.Handlers
 
         public async Task<RequestResponse<bool>> Handle(WorkoutExistsQuery request, CancellationToken cancellationToken)
         {
-            var result = await _workoutTemplateRepo.GetByIdAsync(request.WorkoutId);
-            if (result == null)
+            var workoutExists = await _workoutTemplateRepo.GetAll()
+                .AnyAsync(w => w.Id == request.WorkoutId && !w.IsDeleted);
+
+            if (!workoutExists)
                 return RequestResponse<bool>.Fail("Workout not found", 404);
 
             return RequestResponse<bool>.Ok(true);
