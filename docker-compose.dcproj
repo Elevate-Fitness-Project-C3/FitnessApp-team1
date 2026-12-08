@@ -15,6 +15,7 @@
     </None>
     <None Include="docker-compose.yml" />
     <None Include="docker-compose.resend.yml" />
+    <None Include="docker-compose.gmail.yml" />
     <None Include=".dockerignore" />
   </ItemGroup>
 </Project>
