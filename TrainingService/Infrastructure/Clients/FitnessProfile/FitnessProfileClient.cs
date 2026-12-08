@@ -35,7 +35,8 @@ namespace TrainingService.Infrastructure.Clients
                 }
 
                 var profile = await response.Content.ReadFromJsonAsync<FitnessProfileWireResponse>(cancellationToken);
-                if (profile is null || profile.UserId == Guid.Empty || !profile.IsOnboardingCompleted.HasValue)
+                if (profile is null || profile.UserId == Guid.Empty ||
+                    !profile.IsOnboardingCompleted.HasValue)
                 {
                     _logger.LogWarning("Fitness Profile Service returned an incomplete response contract");
                     return ProfileResult.ServiceUnavailable();
@@ -65,7 +66,7 @@ namespace TrainingService.Infrastructure.Clients
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
                 _logger.LogWarning("Fitness Profile Service request timed out");
-                return ProfileResult.ServiceUnavailable();
+                return ProfileResult.ServiceUnavailable();     
             }
             catch (HttpRequestException ex)
             {
@@ -80,3 +81,4 @@ namespace TrainingService.Infrastructure.Clients
         }
     }
 }
+

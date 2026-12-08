@@ -20,6 +20,7 @@ namespace TrainingService.Features.WorkoutTemplates.GetWorkoutById.Handlers
         public async Task<RequestResponse<WorkoutByIdDto>> Handle(GetWorkoutByIdQuery request, CancellationToken cancellationToken)
         {
             var workout = await _workoutRepo.GetAll()
+                .AsNoTracking()
                 .Where(w => w.Id == request.WorkoutId)
                 .Select(w => new WorkoutByIdDto(
                     w.Id,
