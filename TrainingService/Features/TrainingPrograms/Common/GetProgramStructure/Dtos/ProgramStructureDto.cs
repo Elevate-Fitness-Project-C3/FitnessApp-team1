@@ -15,6 +15,7 @@ namespace TrainingService.Features.TrainingPrograms.Common.GetProgramStructure.D
         int WeekNumber,
         int DayNumber,
         bool HasWorkout,
-        int ExercisesCount
+        int ExercisesCount,
+        bool HasUnavailableExercises = false
     );
 }

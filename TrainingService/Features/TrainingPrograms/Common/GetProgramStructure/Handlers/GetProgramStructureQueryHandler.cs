@@ -1,4 +1,4 @@
-using MediatR;
+﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
 using TrainingService.Domain.Entities;
 using TrainingService.Domain.IRepositories;
@@ -21,12 +21,15 @@ namespace TrainingService.Features.TrainingPrograms.Common.GetProgramStructure.H
                     p.DurationWeeks,
                     p.DaysPerWeek,
                     p.Title,
-                    p.Status,
+                    p.Status,                              
                     p.ProgramWorkoutSlots.Select(s => new ProgramSlotDto(
                         s.WeekNumber,
                         s.DayNumber,
                         s.WorkoutTemplate != null,
-                        s.WorkoutTemplate != null ? s.WorkoutTemplate.WorkoutExercises.Count : 0
+                        s.WorkoutTemplate != null ? s.WorkoutTemplate.WorkoutExercises.Count : 0,
+                        s.WorkoutTemplate != null &&
+                        s.WorkoutTemplate.WorkoutExercises.Count(we => we.Exercise.IsActive && !we.Exercise.IsDeleted)
+                            != s.WorkoutTemplate.WorkoutExercises.Count
                     )).ToList()
                 ))
              .FirstOrDefaultAsync(cancellationToken);
@@ -36,6 +39,6 @@ namespace TrainingService.Features.TrainingPrograms.Common.GetProgramStructure.H
 
               return RequestResponse<ProgramStructureDto>.Ok(data, "Program structure retrieved.");
         }
-
+    
     }
 }

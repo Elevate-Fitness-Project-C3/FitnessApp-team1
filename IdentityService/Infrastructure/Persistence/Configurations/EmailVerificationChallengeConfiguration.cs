@@ -18,7 +18,7 @@ public sealed class EmailVerificationChallengeConfiguration : IEntityTypeConfigu
         b.ToTable("EmailVerificationChallenges");
         b.HasKey(c => c.Id);
         b.Property(c => c.Id).ValueGeneratedNever();
-        b.Property(c => c.CodeHash).IsRequired().HasMaxLength(32);
+        b.Property(c => c.CodeHash).IsRequired().HasMaxLength(32); // HMAC-SHA256
         b.Property(c => c.CreatedAt).HasConversion(Utc);
         b.Property(c => c.ExpiresAt).HasConversion(Utc);
         b.Property(c => c.ConsumedAt).HasConversion(UtcNullable);
@@ -27,7 +27,7 @@ public sealed class EmailVerificationChallengeConfiguration : IEntityTypeConfigu
         b.HasIndex(c => c.UserId).HasDatabaseName("IX_EmailVerificationChallenges_UserId");
         b.HasIndex(c => c.ExpiresAt).HasDatabaseName("IX_EmailVerificationChallenges_ExpiresAt");
 
-
+        // At most one active (unused, not invalidated) challenge per user, enforced by the database.
         b.HasIndex(c => c.UserId)
             .IsUnique()
             .HasDatabaseName("UX_EmailVerificationChallenges_ActivePerUser")

@@ -13,14 +13,9 @@ public sealed class OnboardingGateFilter(IOnboardingGate gate, ICurrentUser curr
         if (!completed)
         {
             return Results.Problem(
-                title: "Onboarding incomplete",
+                title: "Onboarding required",
                 detail: "Complete the fitness profile onboarding before using this endpoint.",
-                statusCode: StatusCodes.Status403Forbidden,
-                extensions: new Dictionary<string, object?>
-                {
-                    ["code"] = "onboarding_incomplete",
-                    ["error"] = "onboarding_incomplete"
-                });
+                statusCode: StatusCodes.Status409Conflict);
         }
 
         return await next(context);

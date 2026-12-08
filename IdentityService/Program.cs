@@ -1,6 +1,12 @@
 using FitnessApp.Auth;
 using FluentValidation;
 using IdentityService.Api;
+using IdentityService.Application;
+using IdentityService.Application.Emails;
+using IdentityService.Application.Sessions;
+using IdentityService.Infrastructure.Emails;
+using IdentityService.Infrastructure.Sessions;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using IdentityService.Identity.ChangePassword;
 using IdentityService.Identity.CurrentUser;
 using IdentityService.Identity.User_Login.Endpoints;
@@ -109,6 +115,10 @@ builder.Services.AddMediatR(typeof(RegisterUserCommand).Assembly);
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+builder.Services.AddDbContext<ResetPasswordDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"),
+        sql => sql.MigrationsHistoryTable("__EFMigrationsHistory_ResetPassword")));
+
 builder.Services.AddScoped<RoleSeeder>();
 
 builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
@@ -127,7 +137,7 @@ builder.Services.Configure<AuthenticationOptions>(options =>
     options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
 });
 
-
+// Safety net: even if a cookie-scheme endpoint is hit, never redirect to /Account/Login.
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.Events.OnRedirectToLogin = context =>
@@ -141,6 +151,15 @@ builder.Services.ConfigureApplicationCookie(options =>
         return Task.CompletedTask;
     };
 });
+
+builder.Services.Configure<PasswordResetOptions>(builder.Configuration.GetSection("PasswordReset"));
+builder.Services.AddSingleton<EmailQueue>();
+builder.Services.AddSingleton<IEmailQueue>(sp => sp.GetRequiredService<EmailQueue>());
+builder.Services.AddSingleton<IEmailQueueReader>(sp => sp.GetRequiredService<EmailQueue>());
+builder.Services.AddHostedService<EmailBackgroundService>();
+builder.Services.AddScoped<IRefreshSessionRevoker, RefreshSessionRevoker>();
+builder.Services.AddScoped<PasswordResetService>();
+builder.Services.TryAddSingleton(TimeProvider.System);
 
 var app = builder.Build();
 
@@ -167,6 +186,11 @@ await using (var scope = app.Services.CreateAsyncScope())
             .GetRequiredService<EmailVerificationDbContext>();
 
         await emailVerificationDbContext.Database.MigrateAsync();
+
+        var resetPasswordDbContext = scope.ServiceProvider
+            .GetRequiredService<ResetPasswordDbContext>();
+
+        await resetPasswordDbContext.Database.MigrateAsync();
     }
 }
 
@@ -186,6 +210,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapEmailVerificationEndpoints();
+app.MapPasswordResetEndpoints();
 app.MapCurrentUserEndpoints();
 app.MapChangePasswordEndpoints();
 

@@ -18,7 +18,7 @@ public sealed class ProfileService : IOnboardingGate
 
     public async Task<ProfileChangeResult> OnboardAsync(
         Guid userId,
-        OnboardingDetails request,
+        OnboardingRequest request,
         CancellationToken cancellationToken = default)
     {
         if (await _db.FitnessProfiles.AnyAsync(p => p.UserId == userId, cancellationToken))
@@ -57,9 +57,6 @@ public sealed class ProfileService : IOnboardingGate
         var latest = await LatestMeasurementAsync(userId, cancellationToken);
         return MapProfile(profile, latest);
     }
-
-    public Task<ProfileResponse?> GetAsync(Guid userId, CancellationToken cancellationToken = default)
-        => GetProfileAsync(userId, cancellationToken);
 
     public async Task<ProfileResponse?> UpdatePersonalAsync(
         Guid userId,
@@ -113,11 +110,7 @@ public sealed class ProfileService : IOnboardingGate
         MeasurementRequest request,
         CancellationToken cancellationToken = default)
     {
-        var measurement = BodyMeasurement.Create(
-            userId,
-            request.HeightCm!.Value,
-            request.WeightKg!.Value,
-            _clock.GetUtcNow().UtcDateTime);
+        var measurement = BodyMeasurement.Create(userId, request.HeightCm, request.WeightKg, _clock.GetUtcNow().UtcDateTime);
         _db.BodyMeasurements.Add(measurement);
         await _db.SaveChangesAsync(cancellationToken);
 
@@ -133,9 +126,9 @@ public sealed class ProfileService : IOnboardingGate
             .AsNoTracking()
             .AnyAsync(p => p.UserId == userId && !p.IsDeleted && p.IsOnboardingCompleted, cancellationToken);
 
-    public async Task<BodyMeasurement?> LatestMeasurementAsync(
+    private async Task<BodyMeasurement?> LatestMeasurementAsync(
         Guid userId,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
         => await _db.BodyMeasurements
             .AsNoTracking()
             .Where(m => m.UserId == userId && !m.IsDeleted)

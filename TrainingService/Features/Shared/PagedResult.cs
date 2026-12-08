@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 
 namespace TrainingService.Features.Shared
 {
@@ -14,7 +14,10 @@ namespace TrainingService.Features.Shared
         public bool HasNextPage => PageNumber < TotalPages;
     }
 
-
+    //Used The Extension Method ToPagedResultAsync() In The Following Way:
+    //.Select(p => new ProjectListItem(p.Id, p.Name, p.Status))   
+    //.OrderBy(p => p.Name)                                        
+    //.ToPagedResultAsync(pageNumber, pageSize, ct);
     public static class PagingExtensions
     {
         public const int DefaultPageSize = 10;

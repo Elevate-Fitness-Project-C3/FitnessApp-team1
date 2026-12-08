@@ -1,4 +1,4 @@
-using MediatR;
+﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using TrainingService.Features.Shared;
 using TrainingService.Features.TrainingProgramFeature.Queries;
@@ -20,7 +20,7 @@ public static class BrowsePublishedProgramsEndpoint
 
             EndpointResponse<BrowseTrainingProgramsViewModel> response = result.Success
                 ? new EndpointResponse<BrowseTrainingProgramsViewModel>(
-                    true,
+                    true,                   
                     result.StatusCode,
                     result.Message,
                     result.Data!.ToViewModels())

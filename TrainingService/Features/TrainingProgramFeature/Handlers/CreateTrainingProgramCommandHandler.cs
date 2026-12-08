@@ -1,4 +1,4 @@
-using MediatR;
+﻿using MediatR;
 using TrainingService.Domain.Entities;
 using TrainingService.Domain.Enums;
 using TrainingService.Domain.IRepositories;
@@ -19,7 +19,7 @@ namespace TrainingService.Features.TrainingProgramFeature.Handlers
             var isTitleTaken = await _trainingProgramRepo.ExistsAsync(tp => tp.Title == request.Title, ct);
             if (isTitleTaken)
                 return RequestResponse<Guid>.Fail("Training program title is already taken.", 409);
-
+            
 
             if (!Enum.IsDefined(request.FitnessGoal))
                 return RequestResponse<Guid>.Fail("Invalid fitness goal.", 400);
@@ -44,7 +44,7 @@ namespace TrainingService.Features.TrainingProgramFeature.Handlers
                 DurationWeeks = request.DurationWeeks,
                 DaysPerWeek = request.DaysPerWeek,
                 AccessTier = request.AccessTier,
-                Status = ProgramStatus.Draft
+                Status = ProgramStatus.Draft 
             };
             _trainingProgramRepo.Add(trainingProgram);
             await _trainingProgramRepo.SaveChangesAsync(ct);

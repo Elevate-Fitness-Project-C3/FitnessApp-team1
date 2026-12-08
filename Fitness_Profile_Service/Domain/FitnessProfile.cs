@@ -72,7 +72,7 @@ public class FitnessProfile : BaseEntity
         }
 
         if (changed)
-            Touch(nowUtc);
+            UpdatedAt = nowUtc;
 
         return changed;
     }
@@ -85,7 +85,18 @@ public class FitnessProfile : BaseEntity
             && Enum.IsDefined(Gender)
             && Enum.IsDefined(PrimaryFitnessGoal)
             && Enum.IsDefined(PhysicalActivityLevel);
+        UpdatedAt = nowUtc;
+    }
 
-        Touch(nowUtc);
+    public void UpdatePreferences(
+        TrainingExperienceLevel trainingExperienceLevel,
+        PhysicalActivityLevel physicalActivityLevel,
+        int availableDaysPerWeek,
+        DateTime nowUtc)
+    {
+        TrainingExperienceLevel = trainingExperienceLevel.ToString();
+        PhysicalActivityLevel = physicalActivityLevel;
+        AvailableDaysPerWeek = checked((byte)availableDaysPerWeek);
+        UpdatedAt = nowUtc;
     }
 }
