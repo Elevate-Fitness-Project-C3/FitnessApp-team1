@@ -12,29 +12,20 @@ namespace TrainingService.Features.UserTrainingProgramFeature.GetActiveTrainingP
             app.MapGet("/api/training/user/active-program",
                 async (
                     IMediator mediator,
-                    ClaimsPrincipal user,
                     CancellationToken ct) =>
                 {
-                    var userIdClaim = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-                    if (!Guid.TryParse(userIdClaim, out var userId))
-                    {
-                        return Results.Unauthorized();
-                    }
-
-
                     var result = await mediator.Send(
-                        new GetActiveTrainingProgramForUserOrchestrator(userId),
+                        new GetActiveTrainingProgramForUserOrchestrator(),
                         ct);
 
                     if (result.Data == null)
-                    {
                         return Results.NotFound(result);
-                    }
 
                     return Results.Ok(result);
-                });
-                //.RequireAuthorization();
+                })
+                .WithName("GetActiveTrainingProgramForUser")
+                .WithTags("UserTrainingPrograms")
+                .RequireAuthorization();
         }
     }
 }
