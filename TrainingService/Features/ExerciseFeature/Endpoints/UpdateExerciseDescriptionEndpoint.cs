@@ -14,7 +14,7 @@ public static class UpdateExerciseDescriptionEndpoint
             var result = await mediator.Send(new UpdateExerciseDescriptionCommand(exerciseId, request.Description), ct);
             return Results.Json(EndpointResponse<Unit>.FromResult(result), statusCode: result.StatusCode);
         }).WithName("UpdateExerciseDescription").WithTags("Exercises")
-          .RequireAuthorization(AuthPolicies.AdminOnly);
+          .RequireAuthorization("Admin");
     }
 }
 

@@ -9,5 +9,12 @@ public class TrainingProgramConfiguration : IEntityTypeConfiguration<TrainingPro
     public void Configure(EntityTypeBuilder<TrainingProgram> builder)
     {
         builder.HasKey(x => x.Id);
+
+        builder.Property(x => x.Title)
+            .IsRequired()
+            .HasMaxLength(100);
+        builder.Property(x => x.Description)
+            .IsRequired(false)
+            .HasMaxLength(500);
     }
 }

@@ -1,5 +1,6 @@
 ﻿using MediatR;
 using System.Security.AccessControl;
+using TrainingService.Domain.Enums;
 using TrainingService.Features.ProgramWorkoutSlotFeature.Commands;
 using TrainingService.Features.ProgramWorkoutSlotFeature.Queries;
 using TrainingService.Features.Shared;
@@ -20,7 +21,10 @@ namespace TrainingService.Features.ProgramWorkoutSlotFeature.CreateProgramWorkou
 
             if (trainingProgramDto.Data == null)
                 return RequestResponse<Guid>.Fail(trainingProgramDto.Message, trainingProgramDto.StatusCode);
-
+            if (trainingProgramDto.Data.Status != ProgramStatus.Draft)
+                return RequestResponse<Guid>.Fail(
+                    "Workout slots can only be added to Draft training programs.",
+                    409);
             if (trainingProgramDto.Data.DurationWeeks < 1 || request.WeekNumber > trainingProgramDto.Data.DurationWeeks|| request.WeekNumber < 1)
                 return RequestResponse<Guid>.Fail($"Week number must be between 1 and {trainingProgramDto.Data.DurationWeeks}.", 400);
 

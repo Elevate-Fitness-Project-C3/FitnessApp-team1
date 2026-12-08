@@ -40,7 +40,6 @@ namespace TrainingService.Features.TrainingProgramFeature.Handlers
             }
             var pageIndex = Math.Max(1, request.PageIndex);
             var pageSize = request.PageSize < 1 || request.PageSize > 50 ? 10 : request.PageSize;
-            var total = await query.CountAsync(ct);
 
             var totalCount = await query.CountAsync(ct);
       

@@ -70,7 +70,8 @@ app.MapWorkoutsEndpoints();
 app.MapWorkoutExerciseEndpoints();
 app.MapTrainingProgramEndpoints();
 app.MapCreateProgramWorkoutSlotEndpoint();
-app.MapStartWorkoutSessionEndpoint();
+app.MapWorkoutSessionEndpoints();
+app.MapSessionExerciseEndpoints();
 
 
 

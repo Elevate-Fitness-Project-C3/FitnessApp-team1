@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿using FitnessApp.Auth;
+using MediatR;
 using TrainingService.Features.ProgramWorkoutSlotFeature.GetProgramSlots;
 using TrainingService.Features.Shared;
 using TrainingService.Features.TrainingProgramFeature.GetActiveTrainingProgramForUser;
@@ -11,17 +12,21 @@ namespace TrainingService.Features.UserTrainingProgramFeature.GetActiveTrainingP
     public class GetActiveTrainingProgramForUserOrchestratorHandler : IRequestHandler<GetActiveTrainingProgramForUserOrchestrator, RequestResponse<GetActiveTrainingProgramForUserDto>>
     {
         private readonly IMediator _mediator;
-        public GetActiveTrainingProgramForUserOrchestratorHandler(IMediator mediator)
+        private readonly ICurrentUser _currentUser;
+        public GetActiveTrainingProgramForUserOrchestratorHandler(IMediator mediator, ICurrentUser currentUser)
         {
             _mediator = mediator;
+            _currentUser = currentUser;
         }
         public async Task<RequestResponse<GetActiveTrainingProgramForUserDto>> Handle(
           GetActiveTrainingProgramForUserOrchestrator request,
           CancellationToken ct)
         {
             // 1. Get the user's active attempt
+            //var userId = _currentUser.UserId;
+            var userId = Guid.Parse("55555555-0000-0000-0000-000000000001"); 
             var activeAttempt = await _mediator.Send(
-                new GetActiveTrainingProgramForUserQuery(request.UserId), ct);
+                new GetActiveTrainingProgramForUserQuery(userId), ct);
 
             if (activeAttempt.Data == null)
                 return RequestResponse<GetActiveTrainingProgramForUserDto>
@@ -45,7 +50,9 @@ namespace TrainingService.Features.UserTrainingProgramFeature.GetActiveTrainingP
                 return RequestResponse<GetActiveTrainingProgramForUserDto>
                     .Fail("Failed to retrieve completed slots.");
 
-            var completedSlotIds = slotStatus.Data.ToHashSet();
+            var completedSlotIds = slotStatus.Data
+                .Select(s => s.SlotId)
+                .ToHashSet();
 
             // 4. Determine completion status for every slot
             foreach (var slot in slots)
@@ -86,16 +93,16 @@ namespace TrainingService.Features.UserTrainingProgramFeature.GetActiveTrainingP
                 NextSuggestedWorkout = nextWorkout,
 
                 Weeks = slots
-        .GroupBy(s => s.weekNum)
-        .OrderBy(g => g.Key)
-        .Select(g => new ProgramWeekDto
-        {
-            WeekNumber = g.Key,
-            Days = g.OrderBy(s => s.dayNum).ToList()
-        })
-        .ToList()
+                .GroupBy(s => s.weekNum)
+                .OrderBy(g => g.Key)
+                .Select(g => new ProgramWeekDto
+                {
+                    WeekNumber = g.Key,
+                    Days = g.OrderBy(s => s.dayNum).ToList()
+                })
+                .ToList()
             };
-
+            
             return RequestResponse<GetActiveTrainingProgramForUserDto>.Ok(response);
         }
     }

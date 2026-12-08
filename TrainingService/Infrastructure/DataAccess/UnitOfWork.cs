@@ -11,7 +11,10 @@ public class UnitOfWork : IUnitOfWork
 {
     private readonly TrainingDbContext _context;
     private readonly ILogger<UnitOfWork> _logger;
+  
 
+    private bool _rollbackOnly;
+    private Exception? _failureException;
     private IDbContextTransaction? _transaction;
     private int _depth = 0;
     private string? _currentSavePoint;
@@ -80,13 +83,17 @@ public class UnitOfWork : IUnitOfWork
 
             if (isOuterTransaction)
             {
-                if (_transaction != null)
+                if (isOuterTransaction)
                 {
-                    await _transaction.DisposeAsync();
-                    _transaction = null;
+                    if (_transaction != null)
+                    {
+                        await _transaction.DisposeAsync();
+                        _transaction = null;
+                    }
+                    _currentSavePoint = null;
+                    _rollbackOnly = false;
+                    _failureException = null;
                 }
-
-                _currentSavePoint = null;
             }
         }
     }
