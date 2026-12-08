@@ -20,10 +20,9 @@ using TrainingService.Features.WorkoutSessionFeature.CompleteWorkoutSession.Endp
 using TrainingService.Features.WorkoutSessionFeature.CreateWorkoutSession.Endpoints;
 using TrainingService.Infrastructure.Clients;
 using TrainingService.Infrastructure.Clients.FitnessProfile;
-using TrainingService.Features.TrainingPrograms.SwitchTrainingProgram.Endpoints;
-using TrainingService.Features.TrainingPrograms.StopTrainingProgram.Endpoints;
 using TrainingService.Infrastructure.DataAccess;
 using TrainingService.Infrastructure.Persistence;
+using MassTransit;
 
 namespace TrainingService.Extensions;
 
@@ -75,7 +74,41 @@ public static class ServiceCollectionExtensions
 
         return services;
     }
+    public static IServiceCollection AddMassTransitConfiguration(
+    this IServiceCollection services,
+    IConfiguration configuration)
+    {
+        var host = configuration["RabbitMQ:Host"]
+            ?? throw new InvalidOperationException("RabbitMQ:Host is missing.");
 
+        var virtualHost = configuration["RabbitMQ:VirtualHost"] ?? "/";
+
+        var username = configuration["RabbitMQ:Username"]
+            ?? throw new InvalidOperationException("RabbitMQ:Username is missing.");
+
+        var password = configuration["RabbitMQ:Password"]
+            ?? throw new InvalidOperationException("RabbitMQ:Password is missing.");
+
+        services.AddMassTransit(x =>
+        {
+            x.AddEntityFrameworkOutbox<TrainingDbContext>(options =>
+            {
+                options.UseSqlServer();
+                options.UseBusOutbox();
+            });
+
+            x.UsingRabbitMq((context, cfg) =>
+            {
+                cfg.Host(host, virtualHost, rabbit =>
+                {
+                    rabbit.Username(username);
+                    rabbit.Password(password);
+                });
+            });
+        });
+
+        return services;
+    }
     public static IEndpointRouteBuilder MapTrainingProgramEndpoints(
         this IEndpointRouteBuilder app)
     {

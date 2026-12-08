@@ -22,6 +22,7 @@ if (!builder.Environment.IsEnvironment("Testing"))
 
 builder.Services.AddInfrastructureServices();
 builder.Services.AddMediatRConfiguration();
+builder.Services.AddMassTransitConfiguration(builder.Configuration);
 builder.Services.AddFitnessAuth(builder.Configuration);
 
 //fitness profile client
