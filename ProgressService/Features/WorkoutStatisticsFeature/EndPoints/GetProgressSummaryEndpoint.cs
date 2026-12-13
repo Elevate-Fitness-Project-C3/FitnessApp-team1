@@ -13,12 +13,12 @@ namespace ProgressService.Features.WorkoutStatisticsFeature.EndPoints
         {
             app.MapGet("/api/progress/summary", async (
                 ClaimsPrincipal user,
-                IMediator mediator) =>
+                IMediator mediator, CancellationToken ct) =>
             {
                 if (!Guid.TryParse(user.FindFirstValue("sub"), out var userId))
                     return Results.Json(EndpointResponse<ProgressSummaryViewModel>.Fail("Unauthorized", 401),statusCode: 401);
 
-                var result = await mediator.Send(new GetProgressSummaryQuery(userId));
+                var result = await mediator.Send(new GetProgressSummaryQuery(userId), ct);
 
                 var mapped = result.Success && result.Data is not null
                     ? RequestResponse<ProgressSummaryViewModel>.Ok(result.Data.ToViewModel())

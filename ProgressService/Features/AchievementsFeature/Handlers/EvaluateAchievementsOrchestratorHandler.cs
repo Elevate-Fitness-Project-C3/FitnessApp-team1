@@ -8,6 +8,7 @@ using ProgressService.Features.AchievementsFeature.Orchestrators;
 using ProgressService.Features.AchievementsFeature.Queries;
 using ProgressService.Features.WeeklyStreakFeature.Calculators;
 using ProgressService.Shared;
+using System.Timers;
 
 namespace ProgressService.Features.AchievementsFeature.Handlers
 {
@@ -15,11 +16,12 @@ namespace ProgressService.Features.AchievementsFeature.Handlers
     {
         private readonly IMediator _mediator;
         private readonly IUnitOfWork _unitOfWork;
-
-        public EvaluateAchievementsOrchestratorHandler(IMediator mediator, IUnitOfWork unitOfWork)
+        private readonly TimeProvider _time;
+        public EvaluateAchievementsOrchestratorHandler(IMediator mediator, IUnitOfWork unitOfWork ,TimeProvider time)
         {
             _mediator = mediator;
             _unitOfWork = unitOfWork;
+            _time = time;
         }
         public async Task<RequestResponse<int>> Handle(EvaluateAchievementsOrchestrator request, CancellationToken cancellationToken)
         {
@@ -34,7 +36,7 @@ namespace ProgressService.Features.AchievementsFeature.Handlers
                 return RequestResponse<int>.Fail(catalog.Message, catalog.StatusCode);
 
             //3. Calculate the facts that don't change between attempts
-            var now = DateTime.UtcNow;
+            var now = _time.GetUtcNow().UtcDateTime;
             var total = timestamps.Data!.Count;
             var (_, longestStreak) = WeeklyStreakCalculator.Calculate(timestamps.Data!, now, CairoTime.Zone);
 
