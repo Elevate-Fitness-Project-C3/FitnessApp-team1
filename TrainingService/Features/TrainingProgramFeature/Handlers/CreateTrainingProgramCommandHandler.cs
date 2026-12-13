@@ -23,15 +23,11 @@ namespace TrainingService.Features.TrainingProgramFeature.Handlers
                 return RequestResponse<Guid>.Fail("Training program title is required.", 400);
             var title = request.Title.Trim();
 
-            var existingProgram = await _mediator.Send(new IsTrainingProgramTitleTakenQuery(request.Title), ct);
-            if(!existingProgram.Data)
-                return RequestResponse<Guid>.Fail("Training program title is already taken.", 409);
-
-            if (title.Length> 100)
+            if (title.Length > 100)
                 return RequestResponse<Guid>.Fail("Training program title cannot exceed 100 characters.", 400);
 
-            var isTitleTaken = await _trainingProgramRepo.ExistsAsync(tp => tp.Title == request.Title, ct);
-            if (isTitleTaken)
+            var existingProgram = await _mediator.Send(new IsTrainingProgramTitleTakenQuery(request.Title), ct);
+            if(!existingProgram.Data)
                 return RequestResponse<Guid>.Fail("Training program title is already taken.", 409);
 
             if (request.Description?.Length > 500)

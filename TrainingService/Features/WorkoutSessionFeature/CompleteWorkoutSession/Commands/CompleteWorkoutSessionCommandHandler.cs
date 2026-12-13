@@ -1,7 +1,7 @@
 ﻿using MassTransit;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using TrainingService.Contracts.Events;
+using TrainingService.Contracts;
 using TrainingService.Domain.Entities;
 using TrainingService.Domain.Enums;
 using TrainingService.Domain.IRepositories;
@@ -25,83 +25,76 @@ namespace TrainingService.Features.WorkoutSessionFeature.CompleteWorkoutSession.
     CancellationToken ct)
         {
             // Get the session and only the related values needed.
-            var result = await _workoutSessionRepo.GetAll()
+            var session = await _workoutSessionRepo.GetAll()
                 .Where(s => s.Id == request.WorkoutSessionId)
                 .Select(s => new
                 {
-                    Session = s,
-
+                    Id = s.Id,
+                    UserId = s.UserId,
                     UserProgramUserId = s.UserTrainingProgram.UserId,
                     UserProgramStatus = s.UserTrainingProgram.Status,
                     TrainingProgramId = s.UserTrainingProgram.TrainingProgramId,
-
+                    ProgramWorkoutSlotId = s.ProgramWorkoutSlotId,
                     SlotProgramId = s.ProgramWorkoutSlot.ProgramId,
-                    WorkoutId = s.ProgramWorkoutSlot.WorkoutId
+                    Status = s.Status
                 })
                 .FirstOrDefaultAsync(ct);
+      
 
-            if (result == null)
-            {
+            if (session == null)
                 return RequestResponse<Guid>.Fail(
-                    "Workout session not found.",
-                    404);
-            }
-
-            var session = result.Session;
-
+                    "Workout session not found.", 404);
+            
             if (session.Status == SessionStatus.Completed)
-            {
                 return RequestResponse<Guid>.Ok(
-                    session.Id,
-                    "Workout session is already completed.");
-            }
+                    session.Id, "Workout session is already completed.");
 
             if (session.Status != SessionStatus.InProgress)
-            {
                 return RequestResponse<Guid>.Fail(
                     "Only an in-progress session can be completed.");
-            }
 
             // Validate that the session belongs to the correct program attempt.
-            if (result.UserProgramUserId != session.UserId ||
-                result.SlotProgramId != result.TrainingProgramId)
-            {
+            if (session.UserProgramUserId != session.UserId || 
+                session.SlotProgramId != session.TrainingProgramId)
                 return RequestResponse<Guid>.Fail(
-                    "Workout session does not belong to the selected program attempt.",
-                    400);
-            }
+                    "Workout session does not belong to the selected program attempt.", 400);
 
-            if (result.UserProgramStatus != AttemptStatus.Active)
-            {
+            if (session.UserProgramStatus != AttemptStatus.Active)
                 return RequestResponse<Guid>.Fail(
                     "Only an active training program attempt can be completed.");
-            }
+
+            if (session.Id == Guid.Empty || 
+                session.UserId == Guid.Empty ||
+                session.TrainingProgramId == Guid.Empty ||
+                session.ProgramWorkoutSlotId == Guid.Empty)
+                return RequestResponse<Guid>.Fail("Workout session has invalid identiries. The completion event cannot be published.", 400);
 
             var completedAt = DateTime.UtcNow;
 
-            session.Status = SessionStatus.Completed;
-            session.CompletedAt = completedAt;
-            session.UpdatedAt = completedAt;
+            var workoutSession = new WorkoutSession
+            {
+                Id = session.Id,
+                Status = SessionStatus.Completed,
+                CompletedAt = completedAt,
+                UpdatedAt = completedAt
+            };
 
             _workoutSessionRepo.SaveInclude(
-                session,
+                workoutSession,
                 nameof(WorkoutSession.Status),
                 nameof(WorkoutSession.CompletedAt),
                 nameof(WorkoutSession.UpdatedAt));
 
             // Publish the completion event.
             await _publishEndpoint.Publish(
-                new WorkoutCompleted
+                new WorkoutCompletedMessage
                 {
-                    EventId = session.Id,
-                    SessionId = session.Id,
-                    UserId = session.UserId,
-                    UserProgramId = session.UserTrainingProgramId,
-                    ProgramId = result.TrainingProgramId,
-                    ProgramWorkoutId = result.WorkoutId,
-                    ProgramWorkoutSlotId = session.ProgramWorkoutSlotId,
-                    CompletedAt = completedAt,
-                    EventVersion = 1
+                    WorkoutSessionId = session.Id,
+                    UserId= session.UserId,
+                    TrainingProgramId = session.TrainingProgramId,
+                    ProgramWorkoutSlotId= session.ProgramWorkoutSlotId,
+                    CompletedAtUtc = completedAt,
+                    Version = 1
                 },
                 ct);
 
