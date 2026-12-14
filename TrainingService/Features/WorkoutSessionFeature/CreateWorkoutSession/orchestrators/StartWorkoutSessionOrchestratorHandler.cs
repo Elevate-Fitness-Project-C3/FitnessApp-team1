@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿```
+using MediatR;
 using TrainingService.Features.Shared;
 using TrainingService.Features.WorkoutSessionFeature.CreateWorkoutSession.Commands;
 using TrainingService.Features.WorkoutSessionFeature.CreateWorkoutSession.Queries;
@@ -54,7 +55,7 @@ namespace TrainingService.Features.WorkoutSessionFeature.CreateWorkoutSession.or
                 if (existingSession.ProgramWorkoutSlotId == request.ProgramWorkoutSlotId)
                     return RequestResponse<Guid>.Ok(
                         existingSession.WorkoutSessionId, "A workout session is already in progress for this slot.");
-                
+
                 return RequestResponse<Guid>.Fail(
                     "A workout session is already in progress for a different slot.");
             }
@@ -70,8 +71,8 @@ namespace TrainingService.Features.WorkoutSessionFeature.CreateWorkoutSession.or
                 return RequestResponse<Guid>.Fail(
                     startWorkoutResponse.Message,
                     startWorkoutResponse.StatusCode);
-            
+
             return RequestResponse<Guid>.Ok(startWorkoutResponse.Data, startWorkoutResponse.Message);
         }
-    }
+    } 
 }
