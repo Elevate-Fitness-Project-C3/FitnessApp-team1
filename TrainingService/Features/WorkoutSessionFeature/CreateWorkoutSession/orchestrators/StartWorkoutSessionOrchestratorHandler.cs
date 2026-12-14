@@ -71,7 +71,6 @@ namespace TrainingService.Features.WorkoutSessionFeature.CreateWorkoutSession.or
                     startWorkoutResponse.Message,
                     startWorkoutResponse.StatusCode);
             
-
             return RequestResponse<Guid>.Ok(startWorkoutResponse.Data, startWorkoutResponse.Message);
         }
     }
