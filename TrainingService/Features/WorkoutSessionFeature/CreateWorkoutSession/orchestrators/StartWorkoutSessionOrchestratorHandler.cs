@@ -1,5 +1,4 @@
-﻿```
-using MediatR;
+﻿using MediatR;
 using TrainingService.Features.Shared;
 using TrainingService.Features.WorkoutSessionFeature.CreateWorkoutSession.Commands;
 using TrainingService.Features.WorkoutSessionFeature.CreateWorkoutSession.Queries;
