@@ -4,5 +4,5 @@ using TrainingService.Features.TrainingProgramFeature.GetActiveTrainingProgramFo
 
 namespace TrainingService.Features.UserTrainingProgramFeature.GetActiveTrainingProgramForUser.Queries
 {
-    public record GetActiveTrainingProgramForUserQuery(Guid UserId) : IRequest<RequestResponse<ActiveTrainingProgramInfoDto>>;
+    public record GetActiveTrainingProgramForUserQuery(Guid UserId) : IRequest<RequestResponse<ActiveTrainingProgramInfoDto?>>;
 }

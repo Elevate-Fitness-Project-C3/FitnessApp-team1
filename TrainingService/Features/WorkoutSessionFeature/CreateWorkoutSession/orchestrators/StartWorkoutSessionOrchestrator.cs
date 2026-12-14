@@ -3,6 +3,5 @@ using TrainingService.Features.Shared;
 
 namespace TrainingService.Features.WorkoutSessionFeature.CreateWorkoutSession.orchestrators
 {
-    public record StartWorkoutSessionOrchestrator(Guid programWorkoutSlotId) : IRequest<RequestResponse<Guid>>;
-    
+    public record StartWorkoutSessionOrchestrator(Guid ProgramWorkoutSlotId, Guid UserId) : IRequest<RequestResponse<Guid>>;
 }

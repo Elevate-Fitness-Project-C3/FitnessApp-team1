@@ -27,7 +27,9 @@ namespace TrainingService.Features.TrainingProgramFeature.Handlers
                 return RequestResponse<Guid>.Fail("Training program title cannot exceed 100 characters.", 400);
 
             var existingProgram = await _mediator.Send(new IsTrainingProgramTitleTakenQuery(title), ct);
-            if(existingProgram.Data)
+            if (!existingProgram.Success)
+                return RequestResponse<Guid>.Fail(existingProgram.Message, existingProgram.StatusCode);
+            if (existingProgram.Data)
                 return RequestResponse<Guid>.Fail("Training program title is already taken.", 409);
 
             if (request.Description?.Length > 500)

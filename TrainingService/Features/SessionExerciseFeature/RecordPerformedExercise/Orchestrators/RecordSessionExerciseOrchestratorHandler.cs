@@ -22,28 +22,28 @@ public class RecordSessionExerciseOrchestratorHandler
         RecordSessionExerciseOrchestrator request, CancellationToken ct)
     {
         var sessionResult = await _mediator.Send(
-            new ExistingWorkoutSessionQuery(request.WorkoutSessionId), ct);
+            new ExistingWorkoutSessionQuery(request.UserId, request.WorkoutSessionId), ct);
 
         if (sessionResult.Data == null)
-            return RequestResponse<RecordPerformedExerciseDto>.Fail("Workout session not found.");
+            return RequestResponse<RecordPerformedExerciseDto>.Fail("Workout session not found.", 404);
 
         var session = sessionResult.Data;
 
         if (session.Status != SessionStatus.InProgress)
-            return RequestResponse<RecordPerformedExerciseDto>.Fail("Workout session is not in progress.");
+            return RequestResponse<RecordPerformedExerciseDto>.Fail("Workout session is not in progress.", 409);
 
         var workoutExerciseResult = await _mediator.Send(
             new ExistingWorkoutExerciseQuery(request.WorkoutExerciseId), ct);
 
         if (workoutExerciseResult.Data is null)
             return RequestResponse<RecordPerformedExerciseDto>.Fail(
-                "Workout exercise not found.");
+                "Workout exercise not found.", 404);
 
         var workoutExercise = workoutExerciseResult.Data;
 
         if (workoutExercise.WorkoutTemplateId != session.WorkoutId)
             return RequestResponse<RecordPerformedExerciseDto>.Fail(
-                "Workout exercise does not belong to this session's workout.");
+                "Workout exercise does not belong to this session's workout.", 400);
 
         var existingResult = await _mediator.Send(
             new GetSessionExerciseQuery(

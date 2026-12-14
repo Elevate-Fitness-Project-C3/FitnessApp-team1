@@ -4,6 +4,6 @@ using TrainingService.Features.TrainingProgramFeature.GetActiveTrainingProgramFo
 
 namespace TrainingService.Features.UserTrainingProgramFeature.GetActiveTrainingProgramForUser.Orchestrator
 {
-    public record GetActiveTrainingProgramForUserOrchestrator() 
+    public record GetActiveTrainingProgramForUserOrchestrator(Guid UserId) 
         : IRequest<RequestResponse<GetActiveTrainingProgramForUserDto>>;
 }

@@ -15,8 +15,8 @@ namespace TrainingService.Features.ProgramWorkoutSlotFeature.CreateProgramWorkou
                 return Results.Json(response, statusCode: response.StatusCode);
             })
             .WithName("CreateProgramWorkoutSlot")
-            .WithTags("Program Workout Slots");
-            //.RequireAuthorization("AdminPolicy"); 
+            .WithTags("Program Workout Slots")
+            .RequireAuthorization("Admin"); 
         }
     }
 }

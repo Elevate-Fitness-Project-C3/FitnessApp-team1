@@ -7,17 +7,17 @@ using TrainingService.Features.Shared;
 
 namespace TrainingService.Features.SessionExerciseFeature.WorkoutSession.Queries
 {
-    public class ExistingWorkoutSessionQueryHandler:IRequestHandler<ExistingWorkoutSessionQuery,RequestResponse<WorkoutSessionDto>>
+    public class ExistingWorkoutSessionQueryHandler:IRequestHandler<ExistingWorkoutSessionQuery,RequestResponse<WorkoutSessionDto?>>
     {
         private readonly IGenericRepository<Domain.Entities.WorkoutSession> _workoutSessionRepo;
         public ExistingWorkoutSessionQueryHandler(IGenericRepository<Domain.Entities.WorkoutSession> workoutSessionRepo)
         {
             _workoutSessionRepo = workoutSessionRepo;
         }
-        public async Task<RequestResponse<WorkoutSessionDto>> Handle(ExistingWorkoutSessionQuery request, CancellationToken ct)
+        public async Task<RequestResponse<WorkoutSessionDto?>> Handle(ExistingWorkoutSessionQuery request, CancellationToken ct)
         {
             var session = await _workoutSessionRepo.GetAll()
-                 .Where(s => s.Id == request.WorkoutSessionId)
+                 .Where(s => s.Id == request.WorkoutSessionId && s.UserId == request.UserId)
                  .Select(s => new WorkoutSessionDto
                  {
                      Id = s.Id,
@@ -31,10 +31,7 @@ namespace TrainingService.Features.SessionExerciseFeature.WorkoutSession.Queries
                  })
                  .FirstOrDefaultAsync(ct);
 
-            if (session == null)
-                return RequestResponse<WorkoutSessionDto>.Fail("Workout session not found.",404);
-        
-            return RequestResponse<WorkoutSessionDto>.Ok(session);
+            return RequestResponse<WorkoutSessionDto?>.Ok(session);
         }
     }
 }

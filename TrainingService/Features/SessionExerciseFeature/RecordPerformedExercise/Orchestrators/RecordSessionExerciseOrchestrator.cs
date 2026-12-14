@@ -6,6 +6,7 @@ using TrainingService.Features.SessionExerciseFeature.DTOs.RecordPerformedExerci
 namespace TrainingService.Features.SessionExerciseFeature.RecordPerformedExercise.Orchestrators;
 
 public record RecordSessionExerciseOrchestrator(
+    Guid UserId,
     Guid? SessionExerciseId,
     Guid WorkoutSessionId,
     Guid WorkoutExerciseId,

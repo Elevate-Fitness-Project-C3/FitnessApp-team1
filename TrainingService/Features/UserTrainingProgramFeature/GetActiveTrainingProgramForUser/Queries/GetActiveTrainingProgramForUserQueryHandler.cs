@@ -8,14 +8,14 @@ using TrainingService.Features.TrainingProgramFeature.GetActiveTrainingProgramFo
 
 namespace TrainingService.Features.UserTrainingProgramFeature.GetActiveTrainingProgramForUser.Queries
 {
-    public class GetActiveTrainingProgramForUserQueryHandler:IRequestHandler<GetActiveTrainingProgramForUserQuery, RequestResponse<ActiveTrainingProgramInfoDto>>
+    public class GetActiveTrainingProgramForUserQueryHandler:IRequestHandler<GetActiveTrainingProgramForUserQuery, RequestResponse<ActiveTrainingProgramInfoDto?>>
     {
         private readonly IGenericRepository<Domain.Entities.UserTrainingProgram> _userProgramRepo;
         public GetActiveTrainingProgramForUserQueryHandler(IGenericRepository<Domain.Entities.UserTrainingProgram> userProgramRepo)
         {
             _userProgramRepo = userProgramRepo;
         }
-        public async Task<RequestResponse<ActiveTrainingProgramInfoDto>> Handle(GetActiveTrainingProgramForUserQuery request, CancellationToken ct)
+        public async Task<RequestResponse<ActiveTrainingProgramInfoDto?>> Handle(GetActiveTrainingProgramForUserQuery request, CancellationToken ct)
         {
             var activeAttempt =await _userProgramRepo.GetAll()
                 .Where(ac => ac.UserId == request.UserId &&
@@ -28,10 +28,7 @@ namespace TrainingService.Features.UserTrainingProgramFeature.GetActiveTrainingP
                     StartAt = ac.StartedAt
                 }).FirstOrDefaultAsync(ct);
 
-            if (activeAttempt == null)
-                return RequestResponse<ActiveTrainingProgramInfoDto>.Fail("No active training program found.");
-            
-            return RequestResponse<ActiveTrainingProgramInfoDto>.Ok(activeAttempt);
+            return RequestResponse<ActiveTrainingProgramInfoDto?>.Ok(activeAttempt);
         }
     }
 }

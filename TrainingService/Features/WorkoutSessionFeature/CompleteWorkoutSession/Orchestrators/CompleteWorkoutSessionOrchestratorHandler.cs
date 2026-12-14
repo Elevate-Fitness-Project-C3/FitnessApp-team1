@@ -27,15 +27,13 @@ namespace TrainingService.Features.WorkoutSessionFeature.CompleteWorkoutSession.
             CancellationToken ct)
         {
             var sessionResult = await _mediator.Send(
-                new ExistingWorkoutSessionQuery(request.WorkoutSessionId),
+                new ExistingWorkoutSessionQuery(request.UserId, request.WorkoutSessionId),
                 ct);
+            if (!sessionResult.Success)
+                return RequestResponse<Guid>.Fail(sessionResult.Message, sessionResult.StatusCode);
 
-            if (!sessionResult.Success || sessionResult.Data == null)
-            {
-                return RequestResponse<Guid>.Fail(
-                    sessionResult.Message,
-                    sessionResult.StatusCode);
-            }
+            if (sessionResult.Data == null)
+                return RequestResponse<Guid>.Fail("Workout session not found.", 404);
 
             var session = sessionResult.Data;
 
@@ -49,7 +47,7 @@ namespace TrainingService.Features.WorkoutSessionFeature.CompleteWorkoutSession.
             if (session.Status != SessionStatus.InProgress)
             {
                 return RequestResponse<Guid>.Fail(
-                    "Only an in-progress session can be completed.");
+                    "Only an in-progress session can be completed.", 409);
             }
 
             if (session.ProgramId != session.SlotProgramId)

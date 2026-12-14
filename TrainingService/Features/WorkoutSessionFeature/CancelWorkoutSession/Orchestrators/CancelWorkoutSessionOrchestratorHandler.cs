@@ -21,7 +21,7 @@ namespace TrainingService.Features.WorkoutSessionFeature.CancelWorkoutSession.Or
             CancellationToken ct)
         {
             var sessionResult = await _mediator.Send(
-                new ExistingWorkoutSessionQuery(request.WorkoutSessionId), ct);
+                new ExistingWorkoutSessionQuery( request.UserId, request.WorkoutSessionId), ct);
 
             if (!sessionResult.Success || sessionResult.Data == null)
                 return RequestResponse<Guid>.Fail(
@@ -36,7 +36,7 @@ namespace TrainingService.Features.WorkoutSessionFeature.CancelWorkoutSession.Or
 
             if (session.Status != SessionStatus.InProgress)
                 return RequestResponse<Guid>.Fail(
-                    "Only an in-progress session can be cancelled.");
+                    "Only an in-progress session can be cancelled.", 409);
 
             var commandResult = await _mediator.Send(
                 new CancelWorkoutSessionCommand(request.WorkoutSessionId), ct);

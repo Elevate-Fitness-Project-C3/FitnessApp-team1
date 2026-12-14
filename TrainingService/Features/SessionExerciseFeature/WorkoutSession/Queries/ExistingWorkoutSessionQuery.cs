@@ -4,6 +4,6 @@ using TrainingService.Features.Shared;
 
 namespace TrainingService.Features.SessionExerciseFeature.WorkoutSession.Queries
 {
-    public record ExistingWorkoutSessionQuery(Guid WorkoutSessionId) 
-        : IRequest<RequestResponse<WorkoutSessionDto>>;
+    public record ExistingWorkoutSessionQuery(Guid UserId, Guid WorkoutSessionId ) 
+        : IRequest<RequestResponse<WorkoutSessionDto?>>;
 }

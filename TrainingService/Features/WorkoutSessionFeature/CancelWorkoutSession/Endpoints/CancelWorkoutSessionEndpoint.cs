@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿using FitnessApp.Auth;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using TrainingService.Features.Shared;
 using TrainingService.Features.WorkoutSessionFeature.CancelWorkoutSession.Orchestrators;
@@ -12,10 +13,11 @@ namespace TrainingService.Features.WorkoutSessionFeature.CancelWorkoutSession.En
         {
             app.MapPost("/api/workout-sessions/cancel", async (
                 [FromServices] IMediator mediator,
-                [FromBody] CancelWorkoutSessionOrchestrator request,
+                Guid WorkoutSessionId,
+                ICurrentUser currentUser,
                 CancellationToken ct) =>
             {
-                var result = await mediator.Send(request, ct);
+                var result = await mediator.Send(new CancelWorkoutSessionOrchestrator (currentUser.UserId, WorkoutSessionId), ct);
                 var response = EndpointResponse<Guid>.FromResult(result);
 
                 return Results.Json(response, statusCode: result.StatusCode);

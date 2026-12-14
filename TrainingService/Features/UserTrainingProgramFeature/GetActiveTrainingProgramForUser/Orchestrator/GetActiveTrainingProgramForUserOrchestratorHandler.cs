@@ -1,5 +1,4 @@
-﻿using FitnessApp.Auth;
-using MediatR;
+﻿using MediatR;
 using TrainingService.Features.ProgramWorkoutSlotFeature.GetProgramSlots;
 using TrainingService.Features.Shared;
 using TrainingService.Features.TrainingProgramFeature.GetActiveTrainingProgramForUser;
@@ -12,39 +11,45 @@ namespace TrainingService.Features.UserTrainingProgramFeature.GetActiveTrainingP
     public class GetActiveTrainingProgramForUserOrchestratorHandler : IRequestHandler<GetActiveTrainingProgramForUserOrchestrator, RequestResponse<GetActiveTrainingProgramForUserDto>>
     {
         private readonly IMediator _mediator;
-        private readonly ICurrentUser _currentUser;
-        public GetActiveTrainingProgramForUserOrchestratorHandler(IMediator mediator, ICurrentUser currentUser)
-        {
-            _mediator = mediator;
-            _currentUser = currentUser;
-        }
+        public GetActiveTrainingProgramForUserOrchestratorHandler(IMediator mediator)
+        => _mediator = mediator;
+        
         public async Task<RequestResponse<GetActiveTrainingProgramForUserDto>> Handle(
           GetActiveTrainingProgramForUserOrchestrator request,
           CancellationToken ct)
         {
-            // 1. Get the user's active attempt
-            //var userId = _currentUser.UserId;
-            var userId = Guid.Parse("55555555-0000-0000-0000-000000000001"); 
             var activeAttempt = await _mediator.Send(
-                new GetActiveTrainingProgramForUserQuery(userId), ct);
+                new GetActiveTrainingProgramForUserQuery(request.UserId), ct);
+            if (!activeAttempt.Success)
+                return RequestResponse<GetActiveTrainingProgramForUserDto>
+                    .Fail(activeAttempt.Message, activeAttempt.StatusCode);
 
             if (activeAttempt.Data == null)
                 return RequestResponse<GetActiveTrainingProgramForUserDto>
-                    .Fail("User has no active training program.");
+                    .Fail("User has no active training program.",404);
+
 
             // 2. Get all slots belonging to this program
             var programSlotsQuery = await _mediator.Send(
                 new GetProgramSlotsQuery(activeAttempt.Data.TrainingProgramId), ct);
+            if (!programSlotsQuery.Success)
+                return RequestResponse<GetActiveTrainingProgramForUserDto>
+                    .Fail(programSlotsQuery.Message, programSlotsQuery.StatusCode);
 
             if (programSlotsQuery.Data == null)
                 return RequestResponse<GetActiveTrainingProgramForUserDto>
-                    .Fail("Failed to retrieve program slots.");
+                    .Fail("Failed to retrieve program slots.",404);
+
 
             var slots = programSlotsQuery.Data;
 
             // 3. Get completed slots for this specific attempt
             var slotStatus = await _mediator.Send(
                 new GetCompletedProgramSlotsQuery(activeAttempt.Data.Id), ct);
+            
+            if (!slotStatus.Success)
+                return RequestResponse<GetActiveTrainingProgramForUserDto>
+                    .Fail(slotStatus.Message, slotStatus.StatusCode);
 
             if (slotStatus.Data == null)
                 return RequestResponse<GetActiveTrainingProgramForUserDto>

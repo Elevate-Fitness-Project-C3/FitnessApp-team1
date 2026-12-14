@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿using FitnessApp.Auth;
+using MediatR;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Mvc;
 using TrainingService.Features.Shared;
@@ -12,12 +13,13 @@ namespace TrainingService.Features.WorkoutSessionFeature.CreateWorkoutSession.En
         public static void MapStartWorkoutSessionEndpoint(this IEndpointRouteBuilder app)
         {
             app.MapPost("/api/training/workout-session/start",
-                async (
+                async(
                     IMediator mediator,
-                    [FromQuery]Guid programWorkoutSlotId,
+                    [FromQuery] Guid programWorkoutSlotId,
+                    ICurrentUser currentUser,
                     CancellationToken ct) =>
                 {
-                    var result = await mediator.Send(new StartWorkoutSessionOrchestrator(programWorkoutSlotId), ct);
+                    var result = await mediator.Send(new StartWorkoutSessionOrchestrator(programWorkoutSlotId,currentUser.UserId), ct);
                     EndpointResponse<Guid> response = result.Success
                         ? new EndpointResponse<Guid>(true, result.StatusCode, result.Message, result.Data)
                         : new EndpointResponse<Guid>(false, result.StatusCode, result.Message);
@@ -25,7 +27,8 @@ namespace TrainingService.Features.WorkoutSessionFeature.CreateWorkoutSession.En
                     return Results.Json(response, statusCode: result.StatusCode);
                 })
                 .WithName("StartWorkoutSession")
-                .WithTags("WorkoutSession");
+                .WithTags("WorkoutSession")
+                .RequireAuthorization();
         }
     }
 }

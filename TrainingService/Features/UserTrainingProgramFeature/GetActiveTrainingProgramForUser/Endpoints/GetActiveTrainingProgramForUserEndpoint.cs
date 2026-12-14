@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿using FitnessApp.Auth;
+using MediatR;
 using System.Security.Claims;
 using TrainingService.Features.UserTrainingProgramFeature.GetActiveTrainingProgramForUser.Orchestrator;
 
@@ -12,10 +13,11 @@ namespace TrainingService.Features.UserTrainingProgramFeature.GetActiveTrainingP
             app.MapGet("/api/training/user/active-program",
                 async (
                     IMediator mediator,
+                    ICurrentUser currentUser,
                     CancellationToken ct) =>
                 {
                     var result = await mediator.Send(
-                        new GetActiveTrainingProgramForUserOrchestrator(),
+                        new GetActiveTrainingProgramForUserOrchestrator(currentUser.UserId),
                         ct);
 
                     if (result.Data == null)
