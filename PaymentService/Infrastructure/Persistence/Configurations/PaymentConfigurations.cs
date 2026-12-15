@@ -25,6 +25,7 @@ namespace PaymentService.Infrastructure.Persistence.Configurations
 
             // PAY-01 AC01: the catalogue query shows active plans only
             b.HasIndex(x => new { x.IsActive, x.Tier });
+            b.HasIndex(x => x.Name).IsUnique();
         }
         #endregion
 

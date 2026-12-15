@@ -28,8 +28,4 @@
     <Folder Include="Features\" />
   </ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\BuildingBlocks\FitnessApp.Auth\FitnessApp.Auth.csproj" />
-  </ItemGroup>
-
 </Project>

@@ -1,9 +1,10 @@
-using FitnessApp.Auth;
+//using FitnessApp.Auth;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using PaymentService.Domain.IRepositories;
 using PaymentService.Infrastructure.Persistence.Configurations;
 using PaymentService.Infrastructure.Persistence.DataAccess;
+using PaymentService.Infrastructure.Persistence.Seeding;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,9 +18,18 @@ builder.Services.AddDbContext<PaymentDbContext>(options =>
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddMediatR(typeof(Program).Assembly);
+//builder.Services.AddFitnessAuth(builder.Configuration);
+builder.Services.AddScoped<SubscriptionPlanSeeder>();
 
-builder.Services.AddFitnessAuth(builder.Configuration);
 var app = builder.Build();
+
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    if (app.Configuration.GetValue<bool>("Database:ApplyMigrationsOnStartup"))
+        await scope.ServiceProvider.GetRequiredService<PaymentDbContext>().Database.MigrateAsync();
+
+    await scope.ServiceProvider.GetRequiredService<SubscriptionPlanSeeder>().SeedAsync();
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
