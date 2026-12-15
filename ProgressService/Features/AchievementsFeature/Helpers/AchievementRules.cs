@@ -4,10 +4,10 @@
     {
         public static bool IsSatisfied(string ruleCode, int totalWorkouts, int longestStreakWeeks) => ruleCode switch
         {
-            "FIRST_WORKOUT" => totalWorkouts >= 1,
-            "GETTING_STARTED" => totalWorkouts >= 5,
-            "CONSISTENCY" => totalWorkouts >= 10,
-            "WEEKLY_WARRIOR" => longestStreakWeeks >= 4,
+            AchievementCodes.FirstWorkout => totalWorkouts >= 1,
+            AchievementCodes.GettingStarted => totalWorkouts >= 5,
+            AchievementCodes.Consistency => totalWorkouts >= 10,
+            AchievementCodes.WeeklyWarrior => longestStreakWeeks >= 4,
             _ => false
         };
     }

@@ -12,14 +12,14 @@ namespace ProgressService.Features.WorkoutHistoryFeature.Handlers
     public class GetWorkoutHistoryQueryHandler : IRequestHandler<GetWorkoutHistoryQuery, RequestResponse<PaginatedResult<WorkoutHistoryItemDto>>>
     {
         private readonly IGenericRepository<CompletedWorkoutRecord> _repository;
-
+        private const int MaxPageSize = 50;
         public GetWorkoutHistoryQueryHandler(IGenericRepository<CompletedWorkoutRecord> repository)
             => _repository = repository;
         public async Task<RequestResponse<PaginatedResult<WorkoutHistoryItemDto>>> Handle(GetWorkoutHistoryQuery request, CancellationToken cancellationToken)
         {
             //1.Paginate the completed workout records for the user :
             var pageIndex = Math.Max(request.PageIndex, 1);
-            var pageSize = Math.Clamp(request.PageSize, 1, 50); // Assuming a maximum page size of 50
+            var pageSize = Math.Clamp(request.PageSize, 1, MaxPageSize);
 
             //2.Get the completed workout records :
             var userWorkoutRecords = _repository.GetAll()
