@@ -13,7 +13,7 @@ namespace PaymentService.Mapping
             Price = dto.Price,
             DurationMonths = dto.DurationMonths,
             IsActivatable = dto.IsActivatable,
-            UnavailableReason = dto.IsActivatable ? null : "Billing is not available yet."
+            UnavailableReason = dto.IsActivatable ? null : "No payment is needed for this plan."
         };
     }
 }
