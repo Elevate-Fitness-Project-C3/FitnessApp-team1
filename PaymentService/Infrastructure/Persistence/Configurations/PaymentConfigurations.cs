@@ -43,6 +43,12 @@ namespace PaymentService.Infrastructure.Persistence.Configurations
 
             // "does this user have an active subscription?" runs on every premium check
             builder.HasIndex(x => new { x.UserId, x.Status });
+
+            // One Active subscription per user, enforced by the database (Status = 0 is Active)
+            builder.HasIndex(x => x.UserId)
+             .IsUnique()
+             .HasFilter("[Status] = 0")
+             .HasDatabaseName("UX_UserSubscriptions_UserId_Active");
         }
         #endregion
 

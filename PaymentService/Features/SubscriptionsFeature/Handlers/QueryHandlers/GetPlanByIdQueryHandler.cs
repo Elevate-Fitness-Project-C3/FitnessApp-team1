@@ -6,7 +6,7 @@ using PaymentService.Features.SubscriptionsFeature.DTOs;
 using PaymentService.Features.SubscriptionsFeature.Queries;
 using PaymentService.Shared;
 
-namespace PaymentService.Features.SubscriptionsFeature.Handlers
+namespace PaymentService.Features.SubscriptionsFeature.Handlers.QueryHandlers
 {
     public class GetPlanByIdQueryHandler : IRequestHandler<GetPlanByIdQuery, RequestResponse<PlanForPaymentDto?>>
     {

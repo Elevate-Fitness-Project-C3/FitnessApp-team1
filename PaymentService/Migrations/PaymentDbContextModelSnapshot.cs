@@ -128,6 +128,11 @@ namespace PaymentService.Migrations
 
                     b.HasIndex("PlanId");
 
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_UserSubscriptions_UserId_Active")
+                        .HasFilter("[Status] = 0");
+
                     b.HasIndex("UserId", "Status");
 
                     b.ToTable("UserSubscriptions", (string)null);
