@@ -17,24 +17,24 @@ namespace ProgressService.Features.WorkoutStatisticsFeature.Handlers
         public async Task<RequestResponse<ProgressSummaryDto>> Handle(GetProgressSummaryQuery request, CancellationToken cancellationToken)
         {
             //1. Get all completed workout records for the user :
-            var UserRecords = _repository.GetAll()
+            var summary = await _repository.GetAll()
                 .AsNoTracking()
-                .Where(x => x.UserId == request.UserId);
+                .Where(x => x.UserId == request.UserId)
+                .GroupBy(x => x.UserId)
+                .Select(g => new
+                {
+                    Total = g.Count(),
+                    Last = (DateTime?)g.Max(x => x.CompletedAtUtc)
+                })
+                .FirstOrDefaultAsync(cancellationToken);
 
-            //2. Calculate the total number of completed workouts :
-            var totalCompletedWorkouts = await UserRecords.CountAsync(cancellationToken);
-
-            //3.Calculate the date of the last completed workout :
-            var lastWorkoutAt = await UserRecords.MaxAsync(x => (DateTime?)x.CompletedAtUtc, cancellationToken);
-
-            //4. Create a Summary DTO with the calculated values :
-            var summaryDto = new ProgressSummaryDto
+            var dto = new ProgressSummaryDto
             {
-                TotalCompletedWorkouts = totalCompletedWorkouts,
-                LastWorkoutAtUtc = lastWorkoutAt
+                TotalCompletedWorkouts = summary?.Total ?? 0,
+                LastWorkoutAtUtc = summary?.Last
             };
 
-            return RequestResponse<ProgressSummaryDto>.Ok(summaryDto);
+            return RequestResponse<ProgressSummaryDto>.Ok(dto);
         }
     }
 }

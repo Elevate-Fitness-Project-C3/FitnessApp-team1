@@ -11,12 +11,12 @@ namespace ProgressService.Features.WeeklyStreakFeature.EndPoints
     {
         public static void MapGetWeeklyStreak(this IEndpointRouteBuilder app)
         {
-            app.MapGet("/api/progress/streak", async (ClaimsPrincipal user, IMediator _mediator) =>
+            app.MapGet("/api/progress/streak", async (ClaimsPrincipal user, IMediator _mediator , CancellationToken ct) =>
             {
                 if (!Guid.TryParse(user.FindFirstValue("sub"), out var userId))
                     return Results.Json(EndpointResponse<StreakViewModel>.Fail("Unauthorized", 401), statusCode: 401);
 
-                var result = await _mediator.Send(new GetWeeklyStreakQuery(userId));
+                var result = await _mediator.Send(new GetWeeklyStreakQuery(userId), ct);
 
                 var mappedResult = result.Success && result.Data is not null
                     ? RequestResponse<StreakViewModel>.Ok(result.Data.ToViewModel())
