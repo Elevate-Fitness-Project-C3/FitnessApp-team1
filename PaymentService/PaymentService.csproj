@@ -25,11 +25,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Features\SubscriptionsFeature\EndPoints\" />
-    <Folder Include="Features\SubscriptionsFeature\ViewModels\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\BuildingBlocks\FitnessApp.Auth\FitnessApp.Auth.csproj" />
   </ItemGroup>
 

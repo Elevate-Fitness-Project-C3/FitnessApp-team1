@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using PaymentService.Domain.IRepositories;
 using PaymentService.Features.SubscriptionPlansFeature.EndPoints;
+using PaymentService.Features.SubscriptionsFeature.EndPoints;
 using PaymentService.Infrastructure.Persistence.Configurations;
 using PaymentService.Infrastructure.Persistence.DataAccess;
 using PaymentService.Infrastructure.Persistence.Seeding;
@@ -21,7 +22,7 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddMediatR(typeof(Program).Assembly);
 builder.Services.AddFitnessAuth(builder.Configuration);
 builder.Services.AddScoped<SubscriptionPlanSeeder>();
-
+builder.Services.AddSingleton(TimeProvider.System);
 
 var app = builder.Build();
 
@@ -41,8 +42,9 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
-
 app.MapGetActivePlans();
+app.MapSubscribe();
+app.MapGetMySubscriptions();
 
 app.Run();
 

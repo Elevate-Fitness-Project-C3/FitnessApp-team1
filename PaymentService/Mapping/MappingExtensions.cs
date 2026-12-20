@@ -1,5 +1,7 @@
 ﻿using PaymentService.Features.SubscriptionPlansFeature.DTOs;
 using PaymentService.Features.SubscriptionPlansFeature.ViewModels;
+using PaymentService.Features.SubscriptionsFeature.DTOs;
+using PaymentService.Features.SubscriptionsFeature.ViewModels;
 
 namespace PaymentService.Mapping
 {
@@ -14,6 +16,23 @@ namespace PaymentService.Mapping
             DurationMonths = dto.DurationMonths,
             IsActivatable = dto.IsActivatable,
             UnavailableReason = dto.IsActivatable ? null : "No payment is needed for this plan."
+        };
+        public static SubscriptionResultViewModel ToViewModel(this SubscriptionResultDto dto) => new()
+        {
+            PaymentId = dto.PaymentId,
+            PaymentStatus = dto.PaymentStatus.ToString(),
+            Amount = dto.Amount,
+            SubscriptionStartsAtUtc = dto.SubscriptionStartsAtUtc,
+            SubscriptionExpiresAtUtc = dto.SubscriptionExpiresAtUtc
+        };
+
+        public static MySubscriptionViewModel ToViewModel(this MySubscriptionDto dto) => new()
+        {
+            Id = dto.Id,
+            PlanName = dto.PlanName,
+            Status = dto.Status,
+            StartsAtUtc = dto.StartsAtUtc,
+            ExpiresAtUtc = dto.ExpiresAtUtc
         };
     }
 }
