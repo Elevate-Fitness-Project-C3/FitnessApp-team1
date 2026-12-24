@@ -34,5 +34,15 @@ namespace PaymentService.Mapping
             StartsAtUtc = dto.StartsAtUtc,
             ExpiresAtUtc = dto.ExpiresAtUtc
         };
+
+        public static PagedResultViewModel<MySubscriptionViewModel> ToViewModel(
+    this PagedResultDto<MySubscriptionDto> dto) => new()
+    {
+        Items = dto.Items.Select(i => i.ToViewModel()).ToList(),
+        Page = dto.Page,
+        PageSize = dto.PageSize,
+        TotalCount = dto.TotalCount,
+        TotalPages = dto.TotalPages
+    };
     }
 }
