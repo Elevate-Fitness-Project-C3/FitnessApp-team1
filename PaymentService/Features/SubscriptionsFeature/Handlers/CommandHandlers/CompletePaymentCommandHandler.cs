@@ -3,18 +3,19 @@ using PaymentService.Domain.Entities;
 using PaymentService.Domain.Enums;
 using PaymentService.Domain.IRepositories;
 using PaymentService.Features.SubscriptionsFeature.Commands;
+using PaymentService.Shared;
 
 namespace PaymentService.Features.SubscriptionsFeature.Handlers.CommandHandlers
 {
-    public class CompletePaymentCommandHandler : IRequestHandler<CompletePaymentCommand>
+    public class CompletePaymentCommandHandler : IRequestHandler<CompletePaymentCommand, RequestResponse>
     {
         private readonly IGenericRepository<PaymentTransaction> _repo;
         public CompletePaymentCommandHandler(IGenericRepository<PaymentTransaction> repo) => _repo = repo;
-        public async Task<Unit> Handle(CompletePaymentCommand request, CancellationToken cancellationToken)
+        public async Task<RequestResponse> Handle(CompletePaymentCommand request, CancellationToken cancellationToken)
         {
             //1. Validate the request
-            if (request.Result==PaymentStatus.Pending)
-                throw new ArgumentException("A payment can only be completed as Succeeded or Failed.");
+            if (request.Result is not (PaymentStatus.Succeeded or PaymentStatus.Failed))
+                return RequestResponse.Fail("A payment can only be completed as Succeeded or Failed.", 400);
 
             //2. Load the payment from the database
             var payment = await _repo.GetByIdAsync(request.PaymentId, cancellationToken)
@@ -29,7 +30,7 @@ namespace PaymentService.Features.SubscriptionsFeature.Handlers.CommandHandlers
             //5. If the payment succeeded, set the paid date to now
             payment.PaidAtUtc = request.Result == PaymentStatus.Succeeded ? request.NowUtc : null;
 
-            return Unit.Value;
+            return RequestResponse.Ok();
         }
     }
 }

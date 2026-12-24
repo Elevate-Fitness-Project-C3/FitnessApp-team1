@@ -22,10 +22,10 @@ namespace PaymentService.Features.SubscriptionsFeature.EndPoints
                     return Results.Json(EndpointResponse<SubscriptionResultViewModel>.Fail("Unauthorized", 401), statusCode: 401);
 
                 // The simulate switch is honoured in Development only
-                var simulate = env.IsDevelopment() ? body.SimulateResult : null;
-
+                if (!env.IsDevelopment() && body.SimulateResult is not null)
+                    return Results.Json(EndpointResponse<SubscriptionResultViewModel>.Fail("simulateResult is not allowed.", 400), statusCode: 400);
                 var result = await mediator.Send(
-                    new SubscribeOrchestrator(userId, body.PlanId, body.IdempotencyKey, simulate), ct);
+                    new SubscribeOrchestrator(userId, body.PlanId, body.IdempotencyKey, body.SimulateResult), ct);
 
                 var mapped = result.Success && result.Data is not null
                     ? RequestResponse<SubscriptionResultViewModel>.Ok(result.Data.ToViewModel())

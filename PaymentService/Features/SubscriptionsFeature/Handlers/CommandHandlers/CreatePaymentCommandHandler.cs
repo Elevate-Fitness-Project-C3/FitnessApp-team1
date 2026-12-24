@@ -3,14 +3,15 @@ using PaymentService.Domain.Entities;
 using PaymentService.Domain.Enums;
 using PaymentService.Domain.IRepositories;
 using PaymentService.Features.SubscriptionsFeature.Commands;
+using PaymentService.Shared;
 
 namespace PaymentService.Features.SubscriptionsFeature.Handlers.CommandHandlers
 {
-    public class CreatePaymentCommandHandler : IRequestHandler<CreatePaymentCommand, Guid>
+    public class CreatePaymentCommandHandler : IRequestHandler<CreatePaymentCommand, RequestResponse<Guid>>
     {
         private readonly IGenericRepository<PaymentTransaction> _repo;
         public CreatePaymentCommandHandler(IGenericRepository<PaymentTransaction> repo) => _repo = repo;
-        public Task<Guid> Handle(CreatePaymentCommand request, CancellationToken cancellationToken)
+        public async Task<RequestResponse<Guid>> Handle(CreatePaymentCommand request, CancellationToken cancellationToken)
         {
             var payment = new PaymentTransaction
             {
@@ -22,7 +23,7 @@ namespace PaymentService.Features.SubscriptionsFeature.Handlers.CommandHandlers
                 Status = PaymentStatus.Pending
             };
             _repo.Add(payment);
-            return Task.FromResult(payment.Id);
+            return RequestResponse<Guid>.Ok(payment.Id);
         }
     }
 }

@@ -32,6 +32,13 @@ namespace PaymentService.Features.SubscriptionsFeature.Handlers.OrchestratorHand
             if (string.IsNullOrWhiteSpace(r.IdempotencyKey) || r.IdempotencyKey.Length > 100)
                 return RequestResponse<SubscriptionResultDto>.Fail("A valid idempotency key (max 100 chars) is required.", 400);
 
+            if (r.PlanId == Guid.Empty)
+                return RequestResponse<SubscriptionResultDto>.Fail("PlanId is required.", 400);
+
+            if (!MockPaymentProvider.TryCharge(r.SimulateResult, out var result))
+                return RequestResponse<SubscriptionResultDto>.Fail("Unsupported mock payment result.", 400);
+
+
             // 1) Idempotent replay: same key => same result, no new charge (AC01)
             var replay = await TryReplayAsync(r, ct);
             if (replay is not null) return replay;
@@ -45,7 +52,6 @@ namespace PaymentService.Features.SubscriptionsFeature.Handlers.OrchestratorHand
 
             var plan = planRes.Data;
             var now = _time.GetUtcNow().UtcDateTime;
-            var result = MockPaymentProvider.Charge(r.SimulateResult);
             var paymentId = Guid.Empty;
 
             // 3) One transaction: payment + (if it succeeded) subscription. All or nothing.
@@ -53,24 +59,34 @@ namespace PaymentService.Features.SubscriptionsFeature.Handlers.OrchestratorHand
             {
                 await _uow.ExecuteAsync(async () =>
                 {
-                    paymentId = await _mediator.Send(
+                    var created = await _mediator.Send(
                         new CreatePaymentCommand(r.UserId, plan.Id, plan.Price, r.IdempotencyKey), ct);
+                    if (!created.Success)
+                        throw new PaymentFlowException(created.Message, created.StatusCode);
+                    paymentId = created.Data;
 
-                    await _mediator.Send(new CompletePaymentCommand(paymentId, result, now), ct);
+                    var completed = await _mediator.Send(new CompletePaymentCommand(paymentId, result, now), ct);
+                    if (!completed.Success)
+                        throw new PaymentFlowException(completed.Message, completed.StatusCode);
 
                     // AC02: only an approved payment can activate or extend
                     if (result == PaymentStatus.Succeeded)
-                        await _mediator.Send(
+                    {
+                        var activated = await _mediator.Send(
                             new ActivateOrExtendSubscriptionCommand(r.UserId, plan.Id, plan.DurationMonths, now), ct);
+                        if (!activated.Success)
+                            throw new PaymentFlowException(activated.Message, activated.StatusCode);
+                    }
                 }, ct);
+            }
+            catch (PaymentFlowException ex)
+            {
+                // The UnitOfWork already rolled back; map the original failure outside the transaction
+                return RequestResponse<SubscriptionResultDto>.Fail(ex.Message, ex.StatusCode);
             }
             catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
             {
-                // Two requests with the same key raced; the loser rolled back.
-                // Re-read: the winner's payment now exists, so replay it.
-                var raced = await TryReplayAsync(r, ct);
-                if (raced is not null) return raced;
-                throw; // a different unique violation: let it surface
+                // Edit in F3
             }
 
             return await BuildResultAsync(r.UserId, paymentId, ct);
