@@ -1,4 +1,4 @@
-//using FitnessApp.Auth;
+using FitnessApp.Auth;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using PaymentService.Domain.IRepositories;
@@ -20,7 +20,7 @@ builder.Services.AddDbContext<PaymentDbContext>(options =>
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddMediatR(typeof(Program).Assembly);
-//builder.Services.AddFitnessAuth(builder.Configuration);
+builder.Services.AddFitnessAuth(builder.Configuration);
 builder.Services.AddScoped<SubscriptionPlanSeeder>();
 builder.Services.AddSingleton(TimeProvider.System);
 

@@ -15,6 +15,8 @@ namespace PaymentService.Features.SubscriptionsFeature.Handlers.OrchestratorHand
     public class SubscribeOrchestratorHandler
         : IRequestHandler<SubscribeOrchestrator, RequestResponse<SubscriptionResultDto>>
     {
+        private const int MaxAttempts = 3;
+
         private readonly IMediator _mediator;
         private readonly IUnitOfWork _uow;
         private readonly TimeProvider _time;
@@ -51,56 +53,71 @@ namespace PaymentService.Features.SubscriptionsFeature.Handlers.OrchestratorHand
                 return RequestResponse<SubscriptionResultDto>.Fail("The Free plan needs no payment.", 400);
 
             var plan = planRes.Data;
-            var now = _time.GetUtcNow().UtcDateTime;
             var paymentId = Guid.Empty;
 
             // 3) One transaction: payment + (if it succeeded) subscription. All or nothing.
-            try
+            // If a concurrent request changed the same data, the whole transaction was rolled back,
+            // so we simply run it again (bounded) and it re-reads the latest state.
+            for (var attempt = 1; ; attempt++)
             {
-                await _uow.ExecuteAsync(async () =>
+                paymentId = Guid.Empty;
+                var now = _time.GetUtcNow().UtcDateTime;
+
+                try
                 {
-                    var created = await _mediator.Send(
-                        new CreatePaymentCommand(r.UserId, plan.Id, plan.Price, r.IdempotencyKey), ct);
-                    if (!created.Success)
-                        throw new PaymentFlowException(created.Message, created.StatusCode);
-                    paymentId = created.Data;
-
-                    // AC02: only an approved payment can activate or extend.
-                    // The activation runs BEFORE completing the payment so we know the granted period.
-                    DateTime? grantedStart = null, grantedEnd = null;
-                    if (result == PaymentStatus.Succeeded)
+                    await _uow.ExecuteAsync(async () =>
                     {
-                        var activated = await _mediator.Send(
-                            new ActivateOrExtendSubscriptionCommand(r.UserId, plan.Id, plan.DurationMonths, now), ct);
-                        if (!activated.Success)
-                            throw new PaymentFlowException(activated.Message, activated.StatusCode);
-                        grantedStart = activated.Data!.StartsAtUtc;
-                        grantedEnd = activated.Data.ExpiresAtUtc;
-                    }
+                        var created = await _mediator.Send(
+                            new CreatePaymentCommand(r.UserId, plan.Id, plan.Price, r.IdempotencyKey), ct);
+                        if (!created.Success)
+                            throw new PaymentFlowException(created.Message, created.StatusCode);
+                        paymentId = created.Data;
 
-                    // The payment stores its own receipt (period) in the same transaction
-                    var completed = await _mediator.Send(
-                        new CompletePaymentCommand(paymentId, result, now, grantedStart, grantedEnd), ct);
-                    if (!completed.Success)
-                        throw new PaymentFlowException(completed.Message, completed.StatusCode);
-                }, ct);
-            }
-            catch (PaymentFlowException ex)
-            {
-                // The UnitOfWork already rolled back; map the original failure outside the transaction
-                return RequestResponse<SubscriptionResultDto>.Fail(ex.Message, ex.StatusCode);
-            }
-            catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
-            {
-                // Everything was rolled back. Two different causes:
-                // (a) same key sent twice at the same time -> the winner exists, replay its receipt
-                var winner = await TryReplayAsync(r, ct);
-                if (winner is not null) return winner;
+                        // AC02: only an approved payment can activate or extend.
+                        // The activation runs BEFORE completing the payment so we know the granted period.
+                        DateTime? grantedStart = null, grantedEnd = null;
+                        if (result == PaymentStatus.Succeeded)
+                        {
+                            var activated = await _mediator.Send(
+                                new ActivateOrExtendSubscriptionCommand(r.UserId, plan.Id, plan.DurationMonths, now), ct);
+                            if (!activated.Success)
+                                throw new PaymentFlowException(activated.Message, activated.StatusCode);
+                            grantedStart = activated.Data!.StartsAtUtc;
+                            grantedEnd = activated.Data.ExpiresAtUtc;
+                        }
 
-                // (b) another request for this user won the Active-subscription row -> clear conflict
-                // (F3 will replace this with a safe retry)
-                return RequestResponse<SubscriptionResultDto>.Fail(
-                    "Another subscription operation is in progress. Please retry.", 409);
+                        // The payment stores its own receipt (period) in the same transaction
+                        var completed = await _mediator.Send(
+                            new CompletePaymentCommand(paymentId, result, now, grantedStart, grantedEnd), ct);
+                        if (!completed.Success)
+                            throw new PaymentFlowException(completed.Message, completed.StatusCode);
+                    }, ct);
+
+                    break; // committed
+                }
+                catch (PaymentFlowException ex)
+                {
+                    // The UnitOfWork already rolled back; map the original failure outside the transaction
+                    return RequestResponse<SubscriptionResultDto>.Fail(ex.Message, ex.StatusCode);
+                }
+                catch (DbUpdateConcurrencyException)
+                {
+                    // Someone changed the same subscription row first (e.g. another renewal)
+                    if (attempt < MaxAttempts) continue;
+                    return RequestResponse<SubscriptionResultDto>.Fail(
+                        "The subscription was changed by another request. Please retry.", 409);
+                }
+                catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
+                {
+                    // (a) the same key was sent twice at the same time: the winner exists, replay its receipt
+                    var winner = await TryReplayAsync(r, ct);
+                    if (winner is not null) return winner;
+
+                    // (b) another request created this user's Active row first: retry, it will now extend it
+                    if (attempt < MaxAttempts) continue;
+                    return RequestResponse<SubscriptionResultDto>.Fail(
+                        "Another subscription operation is in progress. Please retry.", 409);
+                }
             }
 
             return await BuildResultAsync(paymentId, ct);

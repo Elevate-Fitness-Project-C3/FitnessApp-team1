@@ -49,6 +49,9 @@ namespace PaymentService.Infrastructure.Persistence.Configurations
              .IsUnique()
              .HasFilter("[Status] = 0")
              .HasDatabaseName("UX_UserSubscriptions_UserId_Active");
+
+            // Optimistic concurrency: a stale UPDATE (another request changed the row) fails instead of overwriting
+            builder.Property(x => x.RowVersion).IsRowVersion();
         }
         #endregion
 

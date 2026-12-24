@@ -30,26 +30,30 @@ namespace PaymentService.Infrastructure.Persistence.DataAccess
 
         public void SaveInclude(T entity, params string[] includedProperties)
         {
-            var localEntity = _dbSet.Local.FirstOrDefault(e => e.Id == entity.Id);
-            EntityEntry entry;
+            if (includedProperties.Contains(nameof(BaseEntity.Id)))
+                throw new ArgumentException("The key cannot be included in a targeted update.", nameof(includedProperties));
 
-            if (localEntity == null)
+            var localEntity = _dbSet.Local.FirstOrDefault(e => e.Id == entity.Id);
+
+            // Not tracked yet: attach the stub and mark ONLY the selected properties as modified
+            if (localEntity is null)
             {
                 _dbSet.Attach(entity);
-                entry = _context.Entry(entity);
-            }
-            else
-            {
-                entry = _context.Entry(localEntity);
-                entry.CurrentValues.SetValues(entity);
+                var stubEntry = _context.Entry(entity);
+                foreach (var name in includedProperties)
+                    stubEntry.Property(name).IsModified = true;
+                return;
             }
 
-            foreach (var property in entry.Properties)
+            // Already tracked: copy ONLY the selected properties (when a different instance is given),
+            // mark them modified, and never touch the other properties or their pending flags
+            var entry = _context.Entry(localEntity);
+            foreach (var name in includedProperties)
             {
-                if (property.Metadata.IsPrimaryKey())
-                    continue;
+                if (!ReferenceEquals(localEntity, entity))
+                    entry.Property(name).CurrentValue = _context.Entry(entity).Property(name).CurrentValue;
 
-                property.IsModified = includedProperties.Contains(property.Metadata.Name);
+                entry.Property(name).IsModified = true;
             }
         }
     }

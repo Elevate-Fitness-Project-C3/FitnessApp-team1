@@ -38,11 +38,13 @@ namespace PaymentService.Features.SubscriptionsFeature.Handlers.CommandHandlers
                 return RequestResponse<SubscriptionPeriodDto>.Ok(new SubscriptionPeriodDto(created.StartsAtUtc, created.ExpiresAtUtc));
             }
 
-            // 2. Still valid: extend from the current expiry
+            // 2. Still valid: extend from the current expiry (early renewal loses no days)
             if (current.ExpiresAtUtc > request.NowUtc)
             {
                 current.ExpiresAtUtc = current.ExpiresAtUtc.AddMonths(request.DurationMonths);
                 current.PlanId = request.PlanId;
+                _repo.SaveInclude(current,
+                    nameof(UserSubscription.ExpiresAtUtc), nameof(UserSubscription.PlanId));
             }
             // 3. Expired: restart from now
             else
@@ -50,6 +52,9 @@ namespace PaymentService.Features.SubscriptionsFeature.Handlers.CommandHandlers
                 current.StartsAtUtc = request.NowUtc;
                 current.ExpiresAtUtc = request.NowUtc.AddMonths(request.DurationMonths);
                 current.PlanId = request.PlanId;
+                _repo.SaveInclude(current,
+                    nameof(UserSubscription.StartsAtUtc), nameof(UserSubscription.ExpiresAtUtc),
+                    nameof(UserSubscription.PlanId));
             }
 
             return RequestResponse<SubscriptionPeriodDto>.Ok(new SubscriptionPeriodDto(current.StartsAtUtc, current.ExpiresAtUtc));
