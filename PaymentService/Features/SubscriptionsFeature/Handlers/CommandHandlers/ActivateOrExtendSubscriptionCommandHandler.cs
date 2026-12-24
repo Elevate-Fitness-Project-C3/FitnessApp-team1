@@ -4,25 +4,28 @@ using PaymentService.Domain.Entities;
 using PaymentService.Domain.Enums;
 using PaymentService.Domain.IRepositories;
 using PaymentService.Features.SubscriptionsFeature.Commands;
+using PaymentService.Features.SubscriptionsFeature.DTOs;
 using PaymentService.Shared;
 
 namespace PaymentService.Features.SubscriptionsFeature.Handlers.CommandHandlers
 {
-    public class ActivateOrExtendSubscriptionCommandHandler : IRequestHandler<ActivateOrExtendSubscriptionCommand, RequestResponse>
+    public class ActivateOrExtendSubscriptionCommandHandler
+    : IRequestHandler<ActivateOrExtendSubscriptionCommand, RequestResponse<SubscriptionPeriodDto>>
     {
         private readonly IGenericRepository<UserSubscription> _repo;
         public ActivateOrExtendSubscriptionCommandHandler(IGenericRepository<UserSubscription> repo) => _repo = repo;
-        public async Task<RequestResponse> Handle(ActivateOrExtendSubscriptionCommand request, CancellationToken cancellationToken)
+
+        public async Task<RequestResponse<SubscriptionPeriodDto>> Handle(
+            ActivateOrExtendSubscriptionCommand request, CancellationToken cancellationToken)
         {
-            //1.Get the current active subscription for the user, if any :
-            var currentSubscription = await _repo.GetAll()
+            var current = await _repo.GetAll()
                 .Where(s => s.UserId == request.UserId && s.Status == SubscriptionStatus.Active)
                 .FirstOrDefaultAsync(cancellationToken);
 
-            //2. If there is no active subscription, create a new one with the specified plan and duration :
-            if (currentSubscription is null)
+            // 1. No subscription yet: create one
+            if (current is null)
             {
-                _repo.Add(new UserSubscription
+                var created = new UserSubscription
                 {
                     Id = Guid.NewGuid(),
                     UserId = request.UserId,
@@ -30,25 +33,26 @@ namespace PaymentService.Features.SubscriptionsFeature.Handlers.CommandHandlers
                     Status = SubscriptionStatus.Active,
                     StartsAtUtc = request.NowUtc,
                     ExpiresAtUtc = request.NowUtc.AddMonths(request.DurationMonths)
-                });
-                return RequestResponse.Ok();
+                };
+                _repo.Add(created);
+                return RequestResponse<SubscriptionPeriodDto>.Ok(new SubscriptionPeriodDto(created.StartsAtUtc, created.ExpiresAtUtc));
             }
 
-            //3. If there is an active subscription, extend its expiration date by the specified duration and update the plan if necessary :
-            if (currentSubscription.ExpiresAtUtc > request.NowUtc)
+            // 2. Still valid: extend from the current expiry
+            if (current.ExpiresAtUtc > request.NowUtc)
             {
-                currentSubscription.ExpiresAtUtc = currentSubscription.ExpiresAtUtc.AddMonths(request.DurationMonths);
-                currentSubscription.PlanId = request.PlanId;
+                current.ExpiresAtUtc = current.ExpiresAtUtc.AddMonths(request.DurationMonths);
+                current.PlanId = request.PlanId;
             }
+            // 3. Expired: restart from now
             else
             {
-                //4. If the current subscription has expired, create a new subscription with the specified plan and duration :
-                currentSubscription.PlanId = request.PlanId;
-                currentSubscription.StartsAtUtc = request.NowUtc;
-                currentSubscription.ExpiresAtUtc = request.NowUtc.AddMonths(request.DurationMonths);
+                current.StartsAtUtc = request.NowUtc;
+                current.ExpiresAtUtc = request.NowUtc.AddMonths(request.DurationMonths);
+                current.PlanId = request.PlanId;
             }
 
-            return RequestResponse.Ok();
+            return RequestResponse<SubscriptionPeriodDto>.Ok(new SubscriptionPeriodDto(current.StartsAtUtc, current.ExpiresAtUtc));
         }
     }
 }

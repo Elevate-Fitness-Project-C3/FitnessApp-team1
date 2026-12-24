@@ -11,24 +11,43 @@ namespace PaymentService.Features.SubscriptionsFeature.Handlers.CommandHandlers
     {
         private readonly IGenericRepository<PaymentTransaction> _repo;
         public CompletePaymentCommandHandler(IGenericRepository<PaymentTransaction> repo) => _repo = repo;
+
         public async Task<RequestResponse> Handle(CompletePaymentCommand request, CancellationToken cancellationToken)
         {
-            //1. Validate the request
+            //1. Validate the request: only Succeeded / Failed are supported final states
             if (request.Result is not (PaymentStatus.Succeeded or PaymentStatus.Failed))
                 return RequestResponse.Fail("A payment can only be completed as Succeeded or Failed.", 400);
 
-            //2. Load the payment from the database
-            var payment = await _repo.GetByIdAsync(request.PaymentId, cancellationToken)
-                ?? throw new InvalidOperationException($"Payment {request.PaymentId} not found.");
+            // A succeeded payment must carry the period it granted (it becomes the stable receipt)
+            if (request.Result == PaymentStatus.Succeeded &&
+                (request.GrantedStartsAtUtc is null || request.GrantedExpiresAtUtc is null))
+                return RequestResponse.Fail("A succeeded payment must carry the granted period.", 400);
 
-            //3. Check if the payment is already completed
+            //2. Load the payment (it is already tracked in this transaction)
+            var payment = await _repo.GetByIdAsync(request.PaymentId, cancellationToken);
+            if (payment is null)
+                return RequestResponse.Fail($"Payment {request.PaymentId} not found.", 404);
+
+            //3. A payment can be completed only once
             if (payment.Status != PaymentStatus.Pending)
-                throw new InvalidOperationException($"Payment {request.PaymentId} is already completed.");
+                return RequestResponse.Fail($"Payment {request.PaymentId} is already completed.", 409);
 
-            //4. Update the payment status and paid date
+            //4. Final state
             payment.Status = request.Result;
-            //5. If the payment succeeded, set the paid date to now
-            payment.PaidAtUtc = request.Result == PaymentStatus.Succeeded ? request.NowUtc : null;
+
+            if (request.Result == PaymentStatus.Succeeded)
+            {
+                payment.PaidAtUtc = request.NowUtc;
+                // The receipt: saved once, never recalculated from the live subscription
+                payment.GrantedStartsAtUtc = request.GrantedStartsAtUtc;
+                payment.GrantedExpiresAtUtc = request.GrantedExpiresAtUtc;
+            }
+            else
+            {
+                payment.PaidAtUtc = null;
+                payment.GrantedStartsAtUtc = null;
+                payment.GrantedExpiresAtUtc = null;
+            }
 
             return RequestResponse.Ok();
         }

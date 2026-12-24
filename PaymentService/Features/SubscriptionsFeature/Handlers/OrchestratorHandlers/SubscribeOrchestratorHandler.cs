@@ -29,6 +29,7 @@ namespace PaymentService.Features.SubscriptionsFeature.Handlers.OrchestratorHand
         public async Task<RequestResponse<SubscriptionResultDto>> Handle(
             SubscribeOrchestrator r, CancellationToken ct)
         {
+            // Cheap validations first: no SQL, no mutation
             if (string.IsNullOrWhiteSpace(r.IdempotencyKey) || r.IdempotencyKey.Length > 100)
                 return RequestResponse<SubscriptionResultDto>.Fail("A valid idempotency key (max 100 chars) is required.", 400);
 
@@ -38,8 +39,7 @@ namespace PaymentService.Features.SubscriptionsFeature.Handlers.OrchestratorHand
             if (!MockPaymentProvider.TryCharge(r.SimulateResult, out var result))
                 return RequestResponse<SubscriptionResultDto>.Fail("Unsupported mock payment result.", 400);
 
-
-            // 1) Idempotent replay: same key => same result, no new charge (AC01)
+            // 1) Idempotent replay: same key => same receipt, no new charge (AC01)
             var replay = await TryReplayAsync(r, ct);
             if (replay is not null) return replay;
 
@@ -65,18 +65,24 @@ namespace PaymentService.Features.SubscriptionsFeature.Handlers.OrchestratorHand
                         throw new PaymentFlowException(created.Message, created.StatusCode);
                     paymentId = created.Data;
 
-                    var completed = await _mediator.Send(new CompletePaymentCommand(paymentId, result, now), ct);
-                    if (!completed.Success)
-                        throw new PaymentFlowException(completed.Message, completed.StatusCode);
-
-                    // AC02: only an approved payment can activate or extend
+                    // AC02: only an approved payment can activate or extend.
+                    // The activation runs BEFORE completing the payment so we know the granted period.
+                    DateTime? grantedStart = null, grantedEnd = null;
                     if (result == PaymentStatus.Succeeded)
                     {
                         var activated = await _mediator.Send(
                             new ActivateOrExtendSubscriptionCommand(r.UserId, plan.Id, plan.DurationMonths, now), ct);
                         if (!activated.Success)
                             throw new PaymentFlowException(activated.Message, activated.StatusCode);
+                        grantedStart = activated.Data!.StartsAtUtc;
+                        grantedEnd = activated.Data.ExpiresAtUtc;
                     }
+
+                    // The payment stores its own receipt (period) in the same transaction
+                    var completed = await _mediator.Send(
+                        new CompletePaymentCommand(paymentId, result, now, grantedStart, grantedEnd), ct);
+                    if (!completed.Success)
+                        throw new PaymentFlowException(completed.Message, completed.StatusCode);
                 }, ct);
             }
             catch (PaymentFlowException ex)
@@ -86,10 +92,18 @@ namespace PaymentService.Features.SubscriptionsFeature.Handlers.OrchestratorHand
             }
             catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
             {
-                // Edit in F3
+                // Everything was rolled back. Two different causes:
+                // (a) same key sent twice at the same time -> the winner exists, replay its receipt
+                var winner = await TryReplayAsync(r, ct);
+                if (winner is not null) return winner;
+
+                // (b) another request for this user won the Active-subscription row -> clear conflict
+                // (F3 will replace this with a safe retry)
+                return RequestResponse<SubscriptionResultDto>.Fail(
+                    "Another subscription operation is in progress. Please retry.", 409);
             }
 
-            return await BuildResultAsync(r.UserId, paymentId, ct);
+            return await BuildResultAsync(paymentId, ct);
         }
 
         private async Task<RequestResponse<SubscriptionResultDto>?> TryReplayAsync(SubscribeOrchestrator r, CancellationToken ct)
@@ -103,30 +117,30 @@ namespace PaymentService.Features.SubscriptionsFeature.Handlers.OrchestratorHand
             if (existing.Data.UserId != r.UserId)
                 return RequestResponse<SubscriptionResultDto>.Fail("Idempotency key already used.", 409);
 
-            return await BuildResultAsync(r.UserId, existing.Data.Id, ct);
+            // The key belongs to the original request: a different plan is a conflicting request
+            if (existing.Data.PlanId != r.PlanId)
+                return RequestResponse<SubscriptionResultDto>.Fail(
+                    "Idempotency key was used with a different plan.", 409);
+
+            return await BuildResultAsync(existing.Data.Id, ct);
         }
 
+        // The receipt comes ONLY from the payment row (saved at payment time), never from the live subscription
         private async Task<RequestResponse<SubscriptionResultDto>> BuildResultAsync(
-            Guid userId, Guid paymentId, CancellationToken ct)
+            Guid paymentId, CancellationToken ct)
         {
-            var mine = await _mediator.Send(new GetMySubscriptionsQuery(userId), ct);
-            if (!mine.Success) return RequestResponse<SubscriptionResultDto>.Fail(mine.Message, mine.StatusCode);
-
             var pay = await _mediator.Send(new GetPaymentByIdQuery(paymentId), ct);
             if (!pay.Success || pay.Data is null)
                 return RequestResponse<SubscriptionResultDto>.Fail("Payment not found.", 404);
-
-            var active = mine.Data!.FirstOrDefault(s => s.Status == nameof(SubscriptionStatus.Active));
 
             return RequestResponse<SubscriptionResultDto>.Ok(new SubscriptionResultDto
             {
                 PaymentId = pay.Data.Id,
                 PaymentStatus = pay.Data.Status,
                 Amount = pay.Data.Amount,
-                SubscriptionStartsAtUtc = pay.Data.Status == PaymentStatus.Succeeded ? active?.StartsAtUtc : null,
-                SubscriptionExpiresAtUtc = pay.Data.Status == PaymentStatus.Succeeded ? active?.ExpiresAtUtc : null
+                SubscriptionStartsAtUtc = pay.Data.GrantedStartsAtUtc,
+                SubscriptionExpiresAtUtc = pay.Data.GrantedExpiresAtUtc
             });
         }
     }
 }
-

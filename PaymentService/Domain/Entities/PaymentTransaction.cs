@@ -12,6 +12,8 @@ namespace PaymentService.Domain.Entities
         public string IdempotencyKey { get; set; } = string.Empty;
         public DateTime? PaidAtUtc { get; set; }  // null until the payment succeeds
 
+        public DateTime? GrantedStartsAtUtc { get; set; }
+        public DateTime? GrantedExpiresAtUtc { get; set; }
         public SubscriptionPlan Plan { get; set; } = null!;
     }
 }

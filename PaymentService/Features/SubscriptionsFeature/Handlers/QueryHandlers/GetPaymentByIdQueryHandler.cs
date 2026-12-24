@@ -25,7 +25,9 @@ namespace PaymentService.Features.SubscriptionsFeature.Handlers.QueryHandlers
                     PlanId = x.PlanId,
                     Amount = x.Amount,
                     Status = x.Status,
-                    PaidAtUtc = x.PaidAtUtc
+                    PaidAtUtc = x.PaidAtUtc,
+                    GrantedStartsAtUtc = x.GrantedStartsAtUtc,
+                    GrantedExpiresAtUtc = x.GrantedExpiresAtUtc
                 })
                 .FirstOrDefaultAsync(ct);
             return RequestResponse<PaymentDto?>.Ok(p);
