@@ -27,9 +27,7 @@ namespace PaymentService.Features.SubscriptionPlansFeature.Handlers
                     Tier = p.Tier,
                     Price = p.Price,
                     DurationMonths = p.DurationMonths,
-                    // AC02: no billing in the MVP, so only Free can be activated
-                    IsActivatable = p.Tier == AccessTier.Free
-
+                    IsActivatable = p.Tier == AccessTier.Premium
                 }).ToListAsync(cancellationToken);
 
             return RequestResponse<List<SubscriptionPlanDto>>.Ok(data);

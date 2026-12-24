@@ -11,6 +11,7 @@ namespace PaymentService.Domain.Entities
         public DateTime StartsAtUtc { get; set; }
         public DateTime ExpiresAtUtc { get; set; }
 
+        public byte[] RowVersion { get; set; } = Array.Empty<byte>();
         public SubscriptionPlan Plan { get; set; } = null!;
     }
 }
